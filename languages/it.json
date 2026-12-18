@@ -3,7 +3,7 @@
     "Picker": {
       "Title": "Nuova scena da una mappa FantasyMaps",
       "TitleRegenerate": "Rigenera la scena: {name}",
-      "RegenerateNote": "Stessa inquadratura, nuove opzioni. Muri, luci e tile creati da questo modulo vengono sostituiti; token, note e quello che hai disegnato tu restano.",
+      "RegenerateNote": "Parte dall'inquadratura di questa scena: cambia l'aspetto o i livelli (o l'inquadratura). Muri, luci e tile creati da questo modulo vengono sostituiti; token, note e quello che hai disegnato tu restano.",
       "RegenerateConfirmTitle": "Rigenerare la scena?",
       "RegenerateConfirm": "\"{name}\" avrà un nuovo sfondo e i suoi muri, luci e tile generati verranno sostituiti. Token e quello che hai aggiunto tu restano.",
       "World": "Mondo",

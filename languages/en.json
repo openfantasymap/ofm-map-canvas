@@ -3,7 +3,7 @@
     "Picker": {
       "Title": "New scene from a FantasyMaps map",
       "TitleRegenerate": "Regenerate scene: {name}",
-      "RegenerateNote": "Same frame, new options. Walls, lights and tiles made by this module are replaced; tokens, notes and anything you drew yourself stay.",
+      "RegenerateNote": "Starts from this scene's frame: change the look or the layers (or the frame). Walls, lights and tiles made by this module are replaced; tokens, notes and anything you drew yourself stay.",
       "RegenerateConfirmTitle": "Regenerate the scene?",
       "RegenerateConfirm": "\"{name}\" gets a new background and its generated walls, lights and tiles are replaced. Tokens and anything you added yourself stay.",
       "World": "World",
