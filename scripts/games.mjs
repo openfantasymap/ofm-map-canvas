@@ -168,7 +168,9 @@ export function gameSceneFlags(p) {
       layers: { ...p.layers },
       scale: p.scale ?? null,
       background: p.background ?? null,
-      hasGamePicture: Boolean(p.hasGamePicture),
+      // the game's own picture, kept for Regenerate even while the scene shows a drawn plan
+      gamePicture: p.gamePicture ?? null,
+      hasGamePicture: Boolean(p.hasGamePicture || p.gamePicture),
       width: p.width,
       height: p.height,
       metresPerPixel: p.metresPerPixel ?? null,
@@ -192,6 +194,9 @@ export function regenerateInput(rec) {
   if (rec?.url) return { kind: "url", url: rec.url };
   return null;
 }
+
+/** The game's picture a scene already has (its path), or null. */
+export const gamePictureOf = (rec) => rec?.gamePicture ?? (rec?.hasGamePicture && rec.mode !== "draw" && rec.mode !== "flat" ? rec.background : null);
 
 /** The background to use: the generator's new picture, else (game picture, regenerating) the old one. */
 export function backgroundPlan({ mode, hasGamePicture, previous, regenerating }) {

@@ -5,7 +5,7 @@
 import { GAME_STEPS, buildGameScene } from "./game-builder.mjs";
 import { GeneratorError } from "./generator.mjs";
 import {
-  GAMES, GameInputError, describeScene, gameFromUrl, gameName, gridScale, parseInput, readCode, readGameRecord, regenerateInput, requestBody
+  GAMES, GameInputError, describeScene, gamePictureOf, gameFromUrl, gameName, gridScale, parseInput, readCode, readGameRecord, regenerateInput, requestBody
 } from "./games.mjs";
 import { generatorClient } from "./picker.mjs";
 import { formatMetres, unitMetres } from "./scale.mjs";
@@ -148,7 +148,7 @@ export class GamePicker extends HandlebarsApplicationMixin(ApplicationV2) {
       const d = describeScene(p.scene);
       this.pick.desc = d;
       this.pick.game = d.game;
-      if (!this.pick.mode) this.pick.mode = d.hasPicture || (this.regenerate && this.record?.hasGamePicture) ? "game" : "draw";
+      if (!this.pick.mode) this.pick.mode = d.hasPicture || (this.regenerate && gamePictureOf(this.record)) ? "game" : "draw";
       this.#setFound(d, null, fileName);
     } else {
       this.pick.desc = null;
@@ -204,7 +204,7 @@ export class GamePicker extends HandlebarsApplicationMixin(ApplicationV2) {
     if (dist && (d || this.pick.scale)) dist.value = s.distance;
     if (units && (d || this.pick.scale)) units.value = s.units;
     const pic = this.$('[name=gameMode][value="game"]');
-    const canGame = !d || d.hasPicture || (this.regenerate && this.record?.hasGamePicture);
+    const canGame = !d || d.hasPicture || Boolean(this.regenerate && gamePictureOf(this.record));
     if (pic) {
       pic.disabled = !canGame;
       pic.closest("label")?.classList.toggle("ofmmc-off", !canGame);
@@ -235,11 +235,12 @@ export class GamePicker extends HandlebarsApplicationMixin(ApplicationV2) {
     const counts = this.$(".ofmmc-game-counts");
     this.#setStatus(L("Picker.PreviewLoading"));
     try {
-      const mode = this.pick.mode === "game" && this.regenerate && !this.pick.desc?.hasPicture && this.record?.background ? "draw" : this.pick.mode;
+      const kept = gamePictureOf(this.record);
+      const mode = this.pick.mode === "game" && this.regenerate && !this.pick.desc?.hasPicture && kept ? "draw" : this.pick.mode;
       const reply = await generatorClient().scene(this.pick.game, requestBody(this.pick.input, { gridPx: PREVIEW_PX, mode: mode ?? "auto" }), { signal: ctrl.signal, timeoutMs: 90000 });
       if (ctrl.signal.aborted) return;
       // a regenerated scene keeps its game picture: show it
-      img.src = mode !== this.pick.mode && this.record?.background ? this.record.background : reply.background;
+      img.src = mode !== this.pick.mode && kept ? kept : reply.background;
       img.hidden = false;
       if (empty) empty.hidden = true;
       const m = reply.meta;

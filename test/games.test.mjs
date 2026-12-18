@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { deflateRawSync } from "node:zlib";
 
 import {
-  GAMES, GameInputError, backgroundPlan, dataUrlBytes, describeScene, fromBase64url, gameFromUrl, gameSaveName,
+  GAMES, GameInputError, backgroundPlan, dataUrlBytes, describeScene, fromBase64url, gameFromUrl, gamePictureOf, gameSaveName,
   gameSceneFlags, gridScale, gridTypeFor, parseInput, readCode, readGameRecord, regenerateInput, requestBody, resolveInput
 } from "../scripts/games.mjs";
 import { GeneratorClient, GeneratorError } from "../scripts/generator.mjs";
@@ -77,6 +77,12 @@ test("games: what the scene remembers, and Regenerate", () => {
   assert.equal(readGameRecord({ [MODULE_ID]: { world: "toril", bbox: [0, 0, 1, 1] } }), null);
   assert.deepEqual(regenerateInput(rec), { kind: "code", code });
   assert.deepEqual(regenerateInput({ url: "https://x" }), { kind: "url", url: "https://x" });
+  // the game's picture is remembered apart, so a drawn plan can go back to it
+  const drawn = readGameRecord(gameSceneFlags({ game: "opendelve", code, gridPx: 80, layers: {}, mode: "draw", background: "b.jpg", gamePicture: "a.jpg" }));
+  assert.equal(gamePictureOf(drawn), "a.jpg");
+  assert.equal(drawn.hasGamePicture, true);
+  assert.equal(gamePictureOf(readGameRecord(gameSceneFlags({ game: "x", gridPx: 1, layers: {}, mode: "draw", background: "b.jpg" }))), null);
+  assert.equal(gamePictureOf(rec), "ofm-map-canvas/scenes/x.jpg", "2.1 records made before gamePicture: their background");
   // the game's picture is kept on Regenerate (codes never carry it)
   assert.deepEqual(backgroundPlan({ mode: "game", hasGamePicture: true, previous: "a.jpg", regenerating: true }), { reuse: "a.jpg", ask: false });
   assert.deepEqual(backgroundPlan({ mode: "draw", hasGamePicture: true, previous: "a.jpg", regenerating: true }), { reuse: null, ask: true });

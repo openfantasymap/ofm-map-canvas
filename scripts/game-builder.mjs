@@ -2,7 +2,7 @@
 // uploads the background and writes the scene with its grid, walls and lights.
 
 import { GeneratorError, layersParam } from "./generator.mjs";
-import { backgroundPlan, dataUrlBytes, gameSceneFlags, gridScale, gridTypeFor, readGameRecord, requestBody } from "./games.mjs";
+import { backgroundPlan, dataUrlBytes, gamePictureOf, gameSceneFlags, gridScale, gridTypeFor, readGameRecord, requestBody } from "./games.mjs";
 import { uploadBackground } from "./builder.mjs";
 import { MODULE_ID, chunks, lightDocs, sceneBaseData, wallDocs } from "./scene-data.mjs";
 import { setting } from "./settings.mjs";
@@ -32,7 +32,8 @@ async function folderFor(name) {
  */
 export async function buildGameScene(p, { onStep = () => {}, onNote = () => {}, signal } = {}) {
   const prev = p.scene ? readGameRecord(p.scene.flags) : null;
-  const plan = backgroundPlan({ mode: p.mode, hasGamePicture: prev?.hasGamePicture, previous: prev?.background, regenerating: Boolean(p.scene) });
+  const oldPicture = gamePictureOf(prev);
+  const plan = backgroundPlan({ mode: p.mode, hasGamePicture: Boolean(oldPicture), previous: oldPicture, regenerating: Boolean(p.scene) });
 
   onStep("vectors");
   const reply = await p.client.scene(p.game, requestBody(p.input, {
@@ -66,7 +67,7 @@ export async function buildGameScene(p, { onStep = () => {}, onNote = () => {}, 
   const flags = gameSceneFlags({
     game: p.game, title: meta.title, code: reply.code ?? prev?.code ?? null, url: p.input.kind === "url" ? p.input.url : prev?.url ?? null,
     gridPx, gridType: meta.grid?.type ?? "square", mode: p.mode, layers: p.layers, scale: p.scale ?? null,
-    background: bg, hasGamePicture: Boolean(meta.hasGamePicture || (plan.reuse && prev?.hasGamePicture)),
+    background: bg, gamePicture: plan.reuse || meta.backgroundMode === "game" ? bg : oldPicture,
     width: meta.width, height: meta.height, metresPerPixel: meta.metres_per_pixel, counts, notes, generator: p.client.base
   });
   const data = sceneBaseData({
