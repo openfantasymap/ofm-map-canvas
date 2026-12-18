@@ -12,6 +12,8 @@ at its real scale, and get the background, walls, doors, windows and lights.
 
 * **Scenes directory → "From a FantasyMaps map"**, under Create Scene / Create Folder.
 * **The Create Scene dialog** offers the same, and keeps the name (and folder) you typed.
+* **Scenes directory → "From one of our games"** and the same in the Create Scene dialog: a scene
+  from OpenDelve, OpenDorf, Argentiera, Cartiglio or OpenBastion (see below).
 * **The Tiles controls** have a shortcut (map icon).
 * **A generated scene's configuration** (Basics tab) has a **Map** section: where the scene came
   from (world, place, bounds, scale, look), **Regenerate…** (same frame, other options) and
@@ -56,6 +58,26 @@ module made; tokens and your own walls stay. Licence keys are never stored in sc
 
 English and Italian.
 
+## From one of our games
+
+Each game has **Export to Foundry** in its menu (Cartiglio: the Export tab). It gives a **scene
+file** (`*.foundry.json`, with the game's own view from above) and a **scene code** (`ofm1.…`,
+short, no picture). In Foundry choose *From one of our games*, paste the code (or a link to a
+file, e.g. on GitHub) or drop the file, then:
+
+* **Scale and grid**: what one space stands for (the game's: 5 ft in OpenDelve and OpenBastion,
+  a 100 m hex in OpenDorf, 2 m in Argentiera, fitted to the frame in Cartiglio) and its pixels.
+* **Layers**: walls, doors, lights. **Background**: the game's picture, a drawn plan, flat colours.
+* **Create Scene**. The scene remembers its code: *Regenerate…* in its configuration remakes it.
+
+| Game | Scene | Grid |
+| --- | --- | --- |
+| OpenDelve | the dungeon: walls on every shut cell side, doors in rooms' doorways, torches, candles, fires | square, 5 ft |
+| OpenDorf | the realm: town walls and gates, high peaks, the water's edge, village lights, camps | hex (rows, even), 100 m |
+| Argentiera | the mine's section seen from the side: rock edges, lanterns at machines, torches at the openings, lamps at the faces | square, 2 m |
+| Cartiglio | a frame of the map: buildings, city walls and gates, doors where streets meet buildings, the water's edge | square, 5 ft to 10 km to fit |
+| OpenBastion | a storey of the one-building bastion: walls, doors, gates, windows, hearths and lamps | square, 5 ft |
+
 ## API
 
 ```js
@@ -65,6 +87,8 @@ await api.sceneAt({ world: "toril", place: "Waterdeep", preset: "encounter", nam
 await api.sceneAt({ world: "osm", lon: 11.3426, lat: 44.4938, renderMode: "photo" });
 await api.regenerate(scene, { renderMode: "flat" });  // same frame, other options
 api.readSceneRecord(scene.flags);                     // where a scene came from
+api.openGame({ name, folder });                       // "From one of our games"
+await api.sceneFromGame("ofm1.…", { gridPx: 100, mode: "draw", layers: { lights: false } });
 Hooks.on("ofmMapCanvasSceneReady", (scene, record) => { /* … */ });
 ```
 
@@ -77,7 +101,8 @@ the dialog.
 
 `https://vectors.fantasymaps.org` (`/srv/ofm/vtt/services/scenegen`): `/vectors/{world}` (walls,
 doors, windows, fences, lights, trees in scene pixels), `/render/{world}.jpeg`, `/search/{world}`,
-`/capabilities/{world}`.
+`/capabilities/{world}`, and `POST /scene/{game}` (a scene from one of our games, same shape plus
+its background).
 
 ## Development
 

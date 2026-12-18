@@ -31,7 +31,9 @@ export function wallDocs(walls, { offset = { x: 0, y: 0 }, include = { walls: tr
     wall: { move: M.NORMAL, sight: S.NORMAL, light: S.NORMAL, sound: S.NORMAL, door: D.NONE },
     door: { move: M.NORMAL, sight: S.NORMAL, light: S.NORMAL, sound: S.NORMAL, door: D.DOOR },
     window: { move: M.NORMAL, sight: S.NONE, light: S.NONE, sound: S.LIMITED, door: D.NONE },
-    fence: { move: M.NORMAL, sight: S.LIMITED, light: S.LIMITED, sound: S.NONE, door: D.NONE }
+    fence: { move: M.NORMAL, sight: S.LIMITED, light: S.LIMITED, sound: S.NONE, door: D.NONE },
+    // water's edge (scenes from our games): stops feet, not eyes or light
+    water: { move: M.NORMAL, sight: S.NONE, light: S.NONE, sound: S.NONE, door: D.NONE }
   };
   const out = [];
   for (const w of walls ?? []) {
@@ -130,12 +132,12 @@ export function sceneFlags(p) {
 }
 
 /** The scene's own fields. */
-export function sceneBaseData({ name, width, height, gridPx, spec, padding = 0.1, background, flags, gridType = 1 }) {
+export function sceneBaseData({ name, width, height, gridPx, spec, padding = 0.1, background, flags, gridType = 1, backgroundColor = "#000000" }) {
   const data = {
     width,
     height,
     padding,
-    backgroundColor: "#000000",
+    backgroundColor,
     grid: { type: gridType, size: gridPx, distance: spec.distance, units: spec.units, color: "#000000", alpha: 0.2 },
     tokenVision: true,
     flags

@@ -5,6 +5,9 @@ import { buildScene } from "./builder.mjs";
 import { REAL_WORLDS } from "./catalogue.mjs";
 import { GeneratorError, NOMINATIM, OHM_NOMINATIM, geocode, parseWorldSearch } from "./generator.mjs";
 import { MapPicker, generatorClient, loadCatalogue, openPicker } from "./picker.mjs";
+import { GamePicker, openGamePicker } from "./game-picker.mjs";
+import { buildGameScene } from "./game-builder.mjs";
+import { gameName, readGameRecord, regenerateInput, resolveInput } from "./games.mjs";
 import * as scale from "./scale.mjs";
 import { MODULE_ID, readSceneRecord } from "./scene-data.mjs";
 import { migrateLegacy, registerSettings, setting } from "./settings.mjs";
@@ -25,6 +28,35 @@ export function open(opts = {}) {
   const app = openPicker(opts);
   if (!opts.scene) picker = app;
   return app;
+}
+
+/** Open "From one of our games" (or, with `scene`, remake a scene made from a game). */
+export function openGame(opts = {}) {
+  if (!game.user.isGM) return ui.notifications.warn(L("Note.gmOnly"));
+  return openGamePicker(opts);
+}
+
+/**
+ * Make a scene from one of our games without the dialog.
+ * @param {string|object} input  a share code, a link, a scene file's text or its parsed JSON
+ * @param {object} o  game (else the scene's own), gridPx, layers, mode (auto|game|draw|flat), scale, name, folder
+ */
+export async function sceneFromGame(input, o = {}) {
+  const p = await resolveInput(input);
+  const gameId = o.game ?? p.scene?.source;
+  if (!gameId) throw new GeneratorError("bad_request", L("Game.Which"));
+  const progress = ui.notifications.info(L("Headless.working", { name: o.name ?? p.scene?.title ?? gameName(gameId) }));
+  try {
+    const out = await buildGameScene({
+      input: p, game: gameId, gridPx: o.gridPx ?? setting("GRID_PX") ?? 100,
+      layers: { walls: true, doors: true, lights: true, ...(o.layers ?? {}) }, mode: o.mode ?? "auto", scale: o.scale ?? null,
+      name: o.name ?? null, scene: o.scene ?? null, folder: o.folder ?? null, client: generatorClient(), padding: setting("PADDING") ?? 0.1
+    }, { onNote: (n) => ui.notifications.warn(n) });
+    ui.notifications.info(L("Done.notification", { name: out.scene.name }));
+    return out.scene;
+  } finally {
+    try { progress?.remove?.(); } catch (_) { /* v12 returns an id */ }
+  }
 }
 
 /* ---------------------------------------------------------------- headless API */
@@ -85,6 +117,13 @@ export async function sceneAt(o = {}) {
 
 /** Remake a generated scene with the same frame; `overrides` changes the look, layers or date. */
 export async function regenerate(scene, overrides = {}) {
+  const grec = readGameRecord(scene?.flags);
+  if (grec) {
+    return sceneFromGame(regenerateInput(grec)?.code ?? regenerateInput(grec)?.url, {
+      game: grec.game, gridPx: overrides.gridPx ?? grec.gridPx, layers: { ...grec.layers, ...(overrides.layers ?? {}) },
+      mode: overrides.renderMode ?? grec.mode, scale: overrides.scale ?? grec.scale, scene
+    });
+  }
   const rec = readSceneRecord(scene?.flags);
   if (!rec) throw new GeneratorError("bad_request", L("SceneConfig.notGenerated"));
   const world = await worldEntry(overrides.world ?? rec.world);
@@ -112,7 +151,7 @@ Hooks.once("init", () => {
   registerSettings();
   const mod = game.modules.get(MODULE_ID);
   mod.api = {
-    open, sceneAt, regenerate, MapPicker,
+    open, sceneAt, regenerate, MapPicker, openGame, sceneFromGame, GamePicker,
     catalogue: () => loadCatalogue().then((c) => c.worlds),
     client: () => generatorClient(),
     readSceneRecord,
@@ -136,7 +175,13 @@ Hooks.on("renderSceneDirectory", (app, html) => {
   btn.dataset.tooltip = L("Directory.tooltip");
   btn.innerHTML = `<i class="fas fa-map-location-dot"></i> ${esc(L("Directory.button"))}`;
   btn.addEventListener("click", (ev) => { ev.preventDefault(); open({}); });
-  actions.append(btn);
+  const gbtn = document.createElement("button");
+  gbtn.type = "button";
+  gbtn.className = "ofmmc-directory-button ofmmc-directory-game";
+  gbtn.dataset.tooltip = L("Game.DirectoryTooltip");
+  gbtn.innerHTML = `<i class="fas fa-dice-d20"></i> ${esc(L("Game.Directory"))}`;
+  gbtn.addEventListener("click", (ev) => { ev.preventDefault(); openGame({}); });
+  actions.append(btn, gbtn);
 });
 
 // The Create Scene dialog: offer the map, keeping the name (and folder) the GM typed.
@@ -156,14 +201,17 @@ function injectCreateChoice(app, html) {
   const box = document.createElement("div");
   box.className = "ofmmc-create-choice";
   box.innerHTML = `<p>${esc(L("CreateDialog.hint"))}</p>
-    <button type="button" class="ofmmc-create-map"><i class="fas fa-map-location-dot"></i> ${esc(L("Directory.button"))}</button>`;
-  box.querySelector("button").addEventListener("click", (ev) => {
+    <button type="button" class="ofmmc-create-map"><i class="fas fa-map-location-dot"></i> ${esc(L("Directory.button"))}</button>
+    <button type="button" class="ofmmc-create-game"><i class="fas fa-dice-d20"></i> ${esc(L("Game.Directory"))}</button>`;
+  const go = (fn) => (ev) => {
     ev.preventDefault();
     const name = nameInput.value?.trim() || null;
     const folder = form.querySelector("[name=folder]")?.value || null;
     app.close();
-    open({ name, folder });
-  });
+    fn({ name, folder });
+  };
+  box.querySelector(".ofmmc-create-map").addEventListener("click", go(open));
+  box.querySelector(".ofmmc-create-game").addEventListener("click", go(openGame));
   form.append(box);
   if (typeof app.setPosition === "function") {
     try { app.setPosition({ height: "auto" }); } catch (_) { /* fine */ }
@@ -175,6 +223,8 @@ Hooks.on("renderDialogV2", injectCreateChoice);
 // Scene configuration: where the scene came from, Regenerate, Open on the map.
 Hooks.on("renderSceneConfig", (app, html) => {
   const scene = app.document ?? app.object;
+  const grec = readGameRecord(scene?.flags);
+  if (grec && game.user.isGM) return gameSceneConfig(app, html, scene, grec);
   const rec = readSceneRecord(scene?.flags);
   if (!rec || !game.user.isGM) return;
   const root = asElement(html);
@@ -220,6 +270,36 @@ Hooks.on("renderSceneConfig", (app, html) => {
   tab.append(fs);
   try { app.setPosition?.({ height: "auto" }); } catch (_) { /* fine */ }
 });
+
+function gameSceneConfig(app, html, scene, rec) {
+  const root = asElement(html);
+  const tab = root?.querySelector('.tab[data-tab="basic"], .tab[data-tab="basics"]');
+  if (!tab || tab.querySelector(".ofmmc-scene-map")) return;
+  const fs = document.createElement("fieldset");
+  fs.className = "ofmmc-scene-map";
+  const layers = Object.entries(rec.layers ?? {}).filter(([, v]) => v).map(([k]) => L(`Layer.${k}`)).join(", ") || "—";
+  const mode = game.i18n.has(`OFMMC.Game.Mode.${rec.mode}`) ? L(`Game.Mode.${rec.mode}`) : rec.mode;
+  const grid = scene.grid ?? {};
+  fs.innerHTML = `<legend><i class="fas fa-dice-d20"></i> ${esc(L("Game.ConfigLegend"))}</legend>
+    <dl>
+      <dt>${esc(L("Game.ConfigGame"))}</dt><dd>${esc(gameName(rec.game))}${rec.title ? ` · ${esc(rec.title)}` : ""}</dd>
+      <dt>${esc(L("SceneConfig.scale"))}</dt><dd>${esc(L("Game.ConfigScale", { distance: grid.distance ?? "?", units: grid.units ?? "", px: rec.gridPx, w: rec.width, h: rec.height }))}</dd>
+      <dt>${esc(L("SceneConfig.look"))}</dt><dd>${esc(mode)} · ${esc(layers)}</dd>
+      ${rec.url ? `<dt>${esc(L("Game.ConfigLink"))}</dt><dd><code>${esc(rec.url)}</code></dd>` : ""}
+      ${rec.generatedAt ? `<dt>${esc(L("SceneConfig.made"))}</dt><dd>${esc(new Date(rec.generatedAt).toLocaleString(game.i18n.lang))}</dd>` : ""}
+    </dl>
+    <p class="ofmmc-hint">${esc(L("Game.ConfigHint"))}</p>
+    <div class="ofmmc-buttons">
+      <button type="button" data-ofmmc="regenerate"><i class="fas fa-rotate"></i> ${esc(L("SceneConfig.regenerate"))}</button>
+    </div>`;
+  fs.querySelector('[data-ofmmc="regenerate"]').addEventListener("click", (ev) => {
+    ev.preventDefault();
+    app.close();
+    openGame({ scene });
+  });
+  tab.append(fs);
+  try { app.setPosition?.({ height: "auto" }); } catch (_) { /* fine */ }
+}
 
 // Scene controls: a shortcut in the Tiles tools.
 Hooks.on("getSceneControlButtons", (controls) => {

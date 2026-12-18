@@ -119,7 +119,8 @@
       "catalogue": "Non è stato possibile caricare l'elenco dei mondi: sono disponibili solo le mappe del mondo reale.",
       "style": "Non è stato possibile caricare la mappa di {world}.",
       "noMapLibre": "La libreria della mappa non si è caricata. Ricarica Foundry e riprova.",
-      "cancelled": "Annullato."
+      "cancelled": "Annullato.",
+      "noBackground": "Il generatore non ha mandato lo sfondo."
     },
     "Note": {
       "gridShrunk": "Per starci, la griglia è di {px} pixel per quadretto.",
@@ -133,7 +134,8 @@
     },
     "ServerNote": {
       "region_scale": "Un'inquadratura grande come una regione: niente muri, porte, luci o alberi (si creano per inquadrature fino a qualche chilometro).",
-      "no_buildings": "In questo luogo i dati del mondo non hanno edifici, quindi non ci sono muri."
+      "no_buildings": "In questo luogo i dati del mondo non hanno edifici, quindi non ci sono muri.",
+      "no_game_picture": "Questa esportazione non ha l’immagine del gioco: lo sfondo è disegnato dalla pianta."
     },
     "Tabula": {
       "button": "Apri il luogo del gruppo",
@@ -209,6 +211,60 @@
       "TABULA_LOCATION": {
         "Name": "Usa il luogo del gruppo di Tabula",
         "Hint": "Con Tabula for Foundry attivo, il selettore offre \"Apri il luogo del gruppo\"."
+      }
+    },
+    "Game": {
+      "Title": "Una scena da uno dei nostri giochi",
+      "TitleRegenerate": "Rifai “{name}” dal suo gioco",
+      "Directory": "Da uno dei nostri giochi",
+      "DirectoryTooltip": "Crea una scena da OpenDelve, OpenDorf, Argentiera, Cartiglio o OpenBastion",
+      "RegenerateNote": "Stai rifacendo questa scena: muri, porte e luci vengono rifatti; scala, griglia e aspetto possono cambiare.",
+      "Source": "La scena",
+      "SourceHint": "Nel gioco scegli Esporta per Foundry. Incolla qui il codice della scena o un link, oppure trascina il file della scena su questa finestra.",
+      "Placeholder": "ofm1.… oppure https://…",
+      "ChooseFile": "Scegli un file…",
+      "Read": "Leggi",
+      "Which": "Da quale gioco viene?",
+      "Games": "I nostri giochi:",
+      "FoundLink": "Un link ({game}): il generatore lo legge per l’anteprima.",
+      "FoundText": "{cols} × {rows} su una {grid}, {distance} {units} a casella",
+      "SquareGrid": "griglia quadrata",
+      "HexGrid": "griglia esagonale",
+      "Section": "una sezione, vista di fianco",
+      "WithPicture": "Con l’immagine del gioco.",
+      "NoPicture": "Senza immagine dal gioco: lo sfondo viene disegnato dalla pianta.",
+      "Scale": "Scala e griglia",
+      "Square": "Una casella è",
+      "ScaleNote": "{w} × {h} px · {metresW} × {metresH}",
+      "Empty": "Incolla un codice o un link, o trascina un file della scena.",
+      "Counts": "{walls} muri · {doors} porte · {lights} luci · {notes} luoghi con nome",
+      "NamePlaceholder": "Il nome della scena",
+      "ConfigLegend": "Da uno dei nostri giochi",
+      "ConfigGame": "Gioco",
+      "ConfigScale": "{distance} {units} a casella, {px} px a casella ({w} × {h} px)",
+      "ConfigLink": "Link",
+      "ConfigHint": "Rigenera rifà muri, porte e luci dall’esportazione del gioco, con la scala, la griglia e l’aspetto che scegli. Salva o chiudi prima questa scheda se hai cambiato qualcosa.",
+      "Mode": {
+        "game": "L’immagine del gioco",
+        "gameHint": "La vista dall’alto del gioco stesso, come esportata nel file della scena",
+        "draw": "Pianta disegnata",
+        "drawHint": "Pavimenti, muri e oggetti disegnati con texture da battle map",
+        "flat": "Colori pieni",
+        "flatHint": "Colori semplici: leggera da stampare, veloce da caricare"
+      },
+      "Error": {
+        "empty": "Incolla un codice della scena o un link, o trascina un file della scena.",
+        "bad_json": "Quel file non è un file di scena.",
+        "not_scene": "Quel JSON non è una scena di uno dei nostri giochi (cerca Esporta per Foundry nel menu del gioco).",
+        "game_save": "Questo è un salvataggio di {game}, non una scena: aprilo in {game} e scegli Esporta per Foundry nel suo menu.",
+        "unknown": "Non è un codice di scena, un link o un file di scena.",
+        "not_code": "Non è un codice di scena.",
+        "bad_code": "Il codice della scena è tagliato o sbagliato: copialo di nuovo dal gioco.",
+        "tooBig": "Il file è troppo grande (al massimo 30 MB).",
+        "wrong_source": "{detail}",
+        "bad_url": "{detail}",
+        "bad_scene": "Il file della scena è danneggiato: {detail}",
+        "unknown_source": "{detail}"
       }
     }
   }

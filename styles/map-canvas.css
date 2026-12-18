@@ -1,7 +1,7 @@
 /* FantasyMaps Map Canvas: the picker, the Scenes-directory button and the scene-config section. */
 
 .ofmmc-app .window-content { padding: 0; overflow: hidden; }
-.ofmmc-picker {
+.ofmmc-picker, .ofmmc-game {
   --ofmmc-accent: #f0c419;
   --ofmmc-accent-ink: #1d1a12;
   --ofmmc-panel: rgba(255, 255, 255, 0.05);
@@ -162,3 +162,17 @@
 .ofmmc-scene-map dt { opacity: 0.75; }
 .ofmmc-scene-map dd { margin: 0; overflow-wrap: anywhere; }
 .ofmmc-scene-map .ofmmc-buttons button { line-height: 26px; color: inherit; }
+
+/* From one of our games */
+.ofmmc-game textarea[name=gameInput] { width: 100%; box-sizing: border-box; font: 11px/1.35 ui-monospace, monospace; resize: vertical; min-height: 64px; word-break: break-all; }
+.ofmmc-game-found p { margin: 2px 0; }
+.ofmmc-games-list a { text-decoration: underline; }
+.ofmmc-game-preview { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px; gap: 6px; }
+.ofmmc-game-preview figure { flex: 1; min-height: 0; margin: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.35); border-radius: 6px; overflow: hidden; }
+.ofmmc-game-preview img { max-width: 100%; max-height: 100%; object-fit: contain; border: 0; }
+.ofmmc-game-empty { opacity: 0.7; font-size: 14px; padding: 20px; text-align: center; }
+.ofmmc-game-empty i { display: block; font-size: 32px; margin-bottom: 8px; }
+.ofmmc-game-counts { font-size: 12px; opacity: 0.85; min-height: 1.2em; }
+.ofmmc-game-app.ofmmc-dragging .ofmmc-game-preview figure { outline: 3px dashed var(--ofmmc-accent, #f0c419); outline-offset: -6px; }
+.ofmmc-game .ofmmc-main { display: flex; flex-direction: column; min-height: 0; }
+.ofmmc-create-choice .ofmmc-create-game { margin-top: 4px; }

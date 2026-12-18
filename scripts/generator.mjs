@@ -104,6 +104,37 @@ export class GeneratorClient {
     }), opts);
   }
 
+  /** A scene from one of our games: POST /scene/{game} with { scene | shareCode | url, gridPx, … }. */
+  async scene(game, body, { timeoutMs = this.timeoutMs, signal } = {}) {
+    const url = this.url(`/scene/${encodeURIComponent(game)}`);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort("timeout"), timeoutMs);
+    const onAbort = () => ctrl.abort("cancelled");
+    signal?.addEventListener?.("abort", onAbort);
+    let res;
+    try {
+      res = await this.fetch(url, { method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
+    } catch (err) {
+      const reason = ctrl.signal.reason;
+      if (reason === "timeout") throw new GeneratorError("timeout", "The scene generator took too long.", { url });
+      if (reason === "cancelled") throw new GeneratorError("cancelled", "Cancelled.", { url });
+      throw new GeneratorError("down", `The scene generator does not answer (${err?.message ?? err}).`, { url, detail: String(err?.message ?? err) });
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener?.("abort", onAbort);
+    }
+    let reply = null;
+    try { reply = await res.json(); } catch (_) { /* not JSON */ }
+    if (!res.ok) {
+      const serverCode = reply?.error ?? "";
+      const detail = reply?.detail ?? res.statusText ?? "";
+      const code = ["game_save", "wrong_source", "bad_code", "bad_url", "bad_scene", "unknown_source"].includes(serverCode) ? serverCode : classify(res.status, serverCode);
+      throw new GeneratorError(code, detail || `HTTP ${res.status}`, { status: res.status, detail, url, serverCode });
+    }
+    if (!reply) throw new GeneratorError("server", "The scene generator sent a reply that is not JSON.", { url, status: res.status });
+    return reply;
+  }
+
   render({ world, bbox, width, height, zoom, mode, atDate }, opts) {
     return this._get(this.url(`/render/${encodeURIComponent(world)}.jpeg`, {
       bbox: bboxParam(bbox), width: Math.round(width), height: Math.round(height),

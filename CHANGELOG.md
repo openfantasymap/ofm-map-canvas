@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.1.0
+- **From one of our games**: a second source beside the map, in the Scenes directory and the
+  Create Scene dialog. Paste a scene code or a link, or drop a scene file, from OpenDelve,
+  OpenDorf, Argentiera, Cartiglio or OpenBastion (each has *Export to Foundry* in its menu). It
+  shows the game, the size and grid, a preview and the counts; you choose the grid's pixels, what
+  a space stands for (the game's scale by default), walls, doors and lights, and the background:
+  the game's own top-down picture (scene files carry it), a drawn plan or flat colours.
+- OpenDorf's realms come on Foundry's hex grid (hexagonal rows, even), a hex a tile 100 m across;
+  Argentiera's mine as its section seen from the side, 2 m a square.
+- The scene remembers its code (or link), scale and look: **Regenerate…** in its configuration
+  remakes the walls, doors and lights (keeping the game's picture) with other options.
+- A new wall kind from the generator, the water's edge: it stops movement, not sight or light.
+- API: `api.openGame(opts)`, `await api.sceneFromGame(codeOrLinkOrFile, opts)`; `api.regenerate`
+  handles game scenes too. Needs the scene generator 2.1 (POST /scene/{game}).
+
 ## v2.0.0
 - Part of Foundry's own flow: "From a FantasyMaps map" in the Scenes directory and in the Create
   Scene dialog (keeps the typed name and folder); a Map section in a generated scene's

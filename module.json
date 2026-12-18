@@ -1,8 +1,8 @@
 {
   "id": "ofm-map-canvas",
   "title": "FantasyMaps Map Canvas",
-  "description": "Make scenes from FantasyMaps worlds, OpenStreetMap and OpenHistoricalMap: pick a world, find a place, frame the scene with real scale, and get the background, walls, doors and lights. Lives in Foundry's Create Scene flow.",
-  "version": "2.0.0",
+  "description": "Make scenes from FantasyMaps worlds, OpenStreetMap and OpenHistoricalMap, and from our games (OpenDelve, OpenDorf, Argentiera, Cartiglio, OpenBastion): pick a world, find a place, frame the scene with real scale, or paste a game's scene code, and get the background, walls, doors and lights. Lives in Foundry's Create Scene flow.",
+  "version": "2.1.0",
   "authors": [
     {
       "name": "FantasyMaps [OpenHistoryMap team]",
