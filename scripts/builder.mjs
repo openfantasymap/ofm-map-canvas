@@ -12,7 +12,9 @@ import { setting } from "./settings.mjs";
 export const STEPS = ["vectors", "background", "upload", "scene"];
 
 function FP() {
-  return foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+  // v13: namespaced; v12: a global class, which is not a property of window
+  // eslint-disable-next-line no-undef
+  return foundry.applications?.apps?.FilePicker?.implementation ?? (typeof FilePicker !== "undefined" ? FilePicker : undefined);
 }
 
 async function ensureDir(path) {

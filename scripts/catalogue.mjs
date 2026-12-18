@@ -13,13 +13,13 @@ const SCIFI_TAGS = [
 /** The real-world maps the picker always offers, next to the catalogue's worlds. */
 export const REAL_WORLDS = [
   {
-    slug: "osm", name: "OpenStreetMap", group: "real", real: true, timed: false,
+    slug: "osm", name: "OpenStreetMap", group: "real", real: true, timed: false, tags: ["real", "osm"],
     base: { lng: 11.3426, lat: 44.4938, zoom: 16 },
     description: "The real world today, from OpenStreetMap.",
     copyright: "© OpenStreetMap contributors"
   },
   {
-    slug: "ohm", name: "OpenHistoricalMap", group: "real", real: true, timed: true,
+    slug: "ohm", name: "OpenHistoricalMap", group: "real", real: true, timed: true, tags: ["real", "history", "ohm"],
     date: 1500, base: { lng: 11.3426, lat: 44.4938, zoom: 14 },
     description: "The real world in the past, from OpenHistoricalMap. Pick a year.",
     copyright: "OpenHistoricalMap contributors"

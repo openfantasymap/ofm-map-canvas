@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.0.0
+- Part of Foundry's own flow: "From a FantasyMaps map" in the Scenes directory and in the Create
+  Scene dialog (keeps the typed name and folder); a Map section in a generated scene's
+  configuration with Regenerate and Open on the map; a shortcut in the Tiles controls.
+- A new picker (ApplicationV2): the live world catalogue grouped Fantasy / Sci-fi / Real world,
+  place search (world layers, Nominatim for OSM/OHM), a frame you drag and resize that snaps to
+  squares and shows pixels and real size, presets, layer switches (walls, doors, lights, trees),
+  render modes with a preview, a date for timed worlds and OpenHistoricalMap, step-by-step
+  progress and clear errors. Optional: Tabula's party place.
+- Scenes get their name, grid size and units from the real scale, padding, a thumbnail, and flags
+  recording the source. Regenerating replaces only what the module made.
+- The prefix "purge" that deleted scenes by name is gone.
+- Licence key moved to a client setting (migrated from the old world setting). The MapTiler key
+  that was in the code is gone: an optional client setting instead (OpenFreeMap without it).
+- English and Italian. Foundry v12 and v13. Unit tests.
+- Works with the revived generator at vectors.fantasymaps.org.
+
 ## v0.0.5
 - Added experimental feature to store images instead of embedding them in the Scene document. This should help speedup the Scene update process.
 - Added configuration to toggle image storage. 

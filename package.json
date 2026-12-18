@@ -1,0 +1,8 @@
+{
+  "name": "ofm-map-canvas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/pure.test.mjs"
+  }
+}

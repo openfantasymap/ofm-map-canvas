@@ -25,7 +25,7 @@
 .ofmmc-step { display: flex; flex-direction: column; gap: 6px; }
 .ofmmc-step h3 {
   display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0;
-  font-size: 14px; font-weight: 700;
+  font-size: 14px; font-weight: 700; color: inherit; text-shadow: none; font-family: inherit;
 }
 .ofmmc-num {
   display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;

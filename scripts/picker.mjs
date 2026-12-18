@@ -92,7 +92,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     const spec = record?.cols
       ? { preset: record.preset ?? "custom", cols: record.cols, rows: record.rows, distance: record.distance, units: record.units }
       : opts.spec ?? last.spec ?? presetSpec(setting("PRESET") || "encounter", units);
-    this.state = {
+    this.pick = {
       worldSlug: record?.world ?? opts.world ?? last.world ?? "toril",
       spec,
       bbox: record?.bbox ?? opts.bbox ?? null,
@@ -121,9 +121,9 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   get world() {
-    return this.worlds?.find((w) => w.slug === this.state.worldSlug)
-      ?? REAL_WORLDS.find((w) => w.slug === this.state.worldSlug)
-      ?? { slug: this.state.worldSlug, name: this.record?.worldName ?? this.state.worldSlug, group: "fantasy", base: { lat: 0, lng: 0, zoom: 12 }, tags: [] };
+    return this.worlds?.find((w) => w.slug === this.pick.worldSlug)
+      ?? REAL_WORLDS.find((w) => w.slug === this.pick.worldSlug)
+      ?? { slug: this.pick.worldSlug, name: this.record?.worldName ?? this.pick.worldSlug, group: "fantasy", base: { lat: 0, lng: 0, zoom: 12 }, tags: [] };
   }
 
   async _prepareContext(options) {
@@ -131,7 +131,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     this.worlds = cat.worlds ?? [];
     const groups = groupWorlds(this.worlds).map((g) => ({
       id: g.id, label: L(`Group.${g.id}`),
-      worlds: g.worlds.map((w) => ({ ...w, tagsText: w.tags.slice(0, 4).join(", "), selected: w.slug === this.state.worldSlug }))
+      worlds: g.worlds.map((w) => ({ ...w, tagsText: (w.tags ?? []).slice(0, 4).join(", "), selected: w.slug === this.pick.worldSlug }))
     }));
     const tabula = tabulaLocation();
     return {
@@ -139,12 +139,12 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       catalogueError: cat.error,
       regenerate: this.regenerate,
       sceneName: this.opts.scene?.name ?? "",
-      name: this.state.name,
-      units: ["ft", "m", "yd", "km", "mi"].map((u) => ({ id: u, label: u, selected: u === this.state.spec.units })),
+      name: this.pick.name,
+      units: ["ft", "m", "yd", "km", "mi"].map((u) => ({ id: u, label: u, selected: u === this.pick.spec.units })),
       presets: ["encounter", "building", "town", "region"].map((p) => ({ id: p, label: L(`Preset.${p}`) })),
-      spec: this.state.spec,
-      gridPx: this.state.gridPx,
-      layers: this.state.layers,
+      spec: this.pick.spec,
+      gridPx: this.pick.gridPx,
+      layers: this.pick.layers,
       tabula: tabula.available,
       tabulaHasPlace: Boolean(tabula.location),
       generateLabel: this.regenerate ? L("Picker.Regenerate") : L("Picker.Create"),
@@ -169,8 +169,9 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     this.previewAbort?.abort();
     try {
       const c = this.map?.getCenter();
-      if (c) await game.settings.set(MODULE_ID, "LAST_VIEW", { world: this.state.worldSlug, center: { lng: c.lng, lat: c.lat }, zoom: this.map.getZoom(), spec: this.state.spec });
+      if (c) await game.settings.set(MODULE_ID, "LAST_VIEW", { world: this.pick.worldSlug, center: { lng: c.lng, lat: c.lat }, zoom: this.map.getZoom(), spec: this.pick.spec });
     } catch (_) { /* ignore */ }
+    this.resizeObserver?.disconnect();
     try { this.map?.remove(); } catch (_) { /* gone */ }
     this.map = null;
     return super.close(options);
@@ -187,35 +188,35 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       this.$(`[name=${key}]`)?.addEventListener("change", (ev) => {
         const v = Number(ev.target.value);
         if (!(v > 0)) return;
-        this.state.spec = { ...this.state.spec, [key]: key === "distance" ? v : Math.round(v), preset: "custom" };
+        this.pick.spec = { ...this.pick.spec, [key]: key === "distance" ? v : Math.round(v), preset: "custom" };
         this.#reframe({ fit: true });
       });
     }
     this.$("[name=units]")?.addEventListener("change", (ev) => {
-      this.state.spec = { ...this.state.spec, units: ev.target.value, preset: "custom" };
+      this.pick.spec = { ...this.pick.spec, units: ev.target.value, preset: "custom" };
       this.#reframe({ fit: true });
     });
     this.$("[name=gridPx]")?.addEventListener("change", (ev) => {
       const v = Math.round(Number(ev.target.value));
-      if (v >= 20) this.state.gridPx = v;
+      if (v >= 20) this.pick.gridPx = v;
       this.#updateSummary();
     });
     for (const key of ["walls", "doors", "lights", "tiles"]) {
-      this.$(`[name=layer-${key}]`)?.addEventListener("change", (ev) => { this.state.layers[key] = ev.target.checked; });
+      this.$(`[name=layer-${key}]`)?.addEventListener("change", (ev) => { this.pick.layers[key] = ev.target.checked; });
     }
     this.$("[name=atDate]")?.addEventListener("change", (ev) => {
       const v = ev.target.value.trim();
-      this.state.atDate = v === "" ? null : Number(v);
+      this.pick.atDate = v === "" ? null : Number(v);
       this.#applyDate();
       this.#schedulePreview();
     });
     this.$("[name=sceneName]")?.addEventListener("input", (ev) => {
-      this.state.name = ev.target.value;
-      this.state.nameTouched = true;
+      this.pick.name = ev.target.value;
+      this.pick.nameTouched = true;
     });
     this.$(".ofmmc-modes")?.addEventListener("change", (ev) => {
       if (ev.target.name !== "renderMode") return;
-      this.state.renderMode = ev.target.value;
+      this.pick.renderMode = ev.target.value;
       this.#preview();
     });
   }
@@ -237,12 +238,12 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const world = this.world;
-    const center = this.state.center ?? { lng: world.base.lng, lat: world.base.lat };
+    const center = this.pick.center ?? { lng: world.base.lng, lat: world.base.lat };
     this.map = new maplibregl.Map({
       container,
       style: styleFor(world.slug, { maptilerKey: setting("MAPTILER_KEY") }),
       center: [center.lng, center.lat],
-      zoom: this.state.zoom ?? world.base.zoom ?? 12,
+      zoom: this.pick.zoom ?? world.base.zoom ?? 12,
       attributionControl: { compact: true },
       transformRequest: (url) => this.#transform(url),
       dragRotate: false,
@@ -252,21 +253,24 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     this.scaleControl = new maplibregl.ScaleControl({ unit: this.#imperial() ? "imperial" : "metric" });
     this.map.addControl(this.scaleControl, "bottom-left");
+    // the window lays out after the map is made: follow the container's size
+    this.resizeObserver = new ResizeObserver(() => this.map?.resize());
+    this.resizeObserver.observe(container);
     this.map.on("style.load", () => this.#onStyleLoad());
     this.map.on("contextmenu", (ev) => this.#moveFrameTo(ev.lngLat));
     this.map.on("error", (ev) => this.#onMapError(ev));
-    if (!this.state.bbox) this.state.bbox = bboxAround(center, this.state.spec);
+    if (!this.pick.bbox) this.pick.bbox = bboxAround(center, this.pick.spec);
     this.#makeHandles();
     this.#selectWorld(world.slug, { initial: true });
   }
 
   #imperial() {
-    return ["ft", "yd", "mi"].includes(this.state.spec.units);
+    return ["ft", "yd", "mi"].includes(this.pick.spec.units);
   }
 
   #transform(url) {
-    const w = this.state.worldSlug;
-    if (w !== "osm" && w !== "ohm" && this.state.timed && this.state.atDate != null) return timedTransform(this.state.atDate)(url);
+    const w = this.pick.worldSlug;
+    if (w !== "osm" && w !== "ohm" && this.pick.timed && this.pick.atDate != null) return timedTransform(this.pick.atDate)(url);
     return { url };
   }
 
@@ -280,16 +284,16 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   #onStyleLoad() {
     this.#drawFrame();
     const style = this.map.getStyle();
-    this.state.timed = this.state.worldSlug === "ohm" || isTimedStyle(style) || Boolean(this.state.caps?.timed);
+    this.pick.timed = this.pick.worldSlug === "ohm" || isTimedStyle(style) || Boolean(this.pick.caps?.timed);
     this.#updateDateRow();
     this.ohmFilters = new Map();
     this.#applyDate();
   }
 
   #applyDate() {
-    if (this.state.worldSlug === "ohm" && this.map?.isStyleLoaded()) {
-      applyOhmDate(this.map, this.state.atDate, this.ohmFilters);
-    } else if (this.state.timed && this.map) {
+    if (this.pick.worldSlug === "ohm" && this.map?.isStyleLoaded()) {
+      applyOhmDate(this.map, this.pick.atDate, this.ohmFilters);
+    } else if (this.pick.timed && this.map) {
       // tile URLs carry atDate: reload the vector sources
       for (const [id, src] of Object.entries(this.map.getStyle()?.sources ?? {})) {
         if (src.type === "vector" || src.type === "geojson") {
@@ -300,10 +304,10 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #frameGeoJSON() {
-    const [w, s, e, n] = this.state.bbox;
+    const [w, s, e, n] = this.pick.bbox;
     const ring = [[w, n], [e, n], [e, s], [w, s], [w, n]];
     const features = [{ type: "Feature", properties: { kind: "frame" }, geometry: { type: "Polygon", coordinates: [ring] } }];
-    const { cols, rows } = this.state.spec;
+    const { cols, rows } = this.pick.spec;
     if (cols * rows <= 6400) {
       const lines = [];
       for (let i = 1; i < cols; i++) { const x = w + ((e - w) * i) / cols; lines.push([[x, s], [x, n]]); }
@@ -349,7 +353,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     mv.title = L("Picker.Move");
     mv.innerHTML = '<i class="fas fa-up-down-left-right"></i>';
     const move = new maplibregl.Marker({ element: mv, draggable: true });
-    move.on("dragstart", () => { this.dragFrom = { bbox: [...this.state.bbox], at: move.getLngLat() }; });
+    move.on("dragstart", () => { this.dragFrom = { bbox: [...this.pick.bbox], at: move.getLngLat() }; });
     move.on("drag", () => this.#onMoveDrag(move.getLngLat()));
     move.on("dragend", () => { this.#onMoveDrag(move.getLngLat()); this.dragFrom = null; this.#schedulePreview(); });
     this.handles.move = move;
@@ -358,8 +362,8 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #placeHandles() {
-    if (!this.handles || !this.state.bbox) return;
-    const [w, s, e, n] = this.state.bbox;
+    if (!this.handles || !this.pick.bbox) return;
+    const [w, s, e, n] = this.pick.bbox;
     this.handles.nw.setLngLat([w, n]);
     this.handles.ne.setLngLat([e, n]);
     this.handles.se.setLngLat([e, s]);
@@ -368,14 +372,14 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #onCornerDrag(corner, ll, end) {
-    let [w, s, e, n] = this.state.bbox;
+    let [w, s, e, n] = this.pick.bbox;
     const eps = 1e-7;
     if (corner.includes("w")) w = Math.min(ll.lng, e - eps); else e = Math.max(ll.lng, w + eps);
     if (corner.includes("n")) n = Math.max(ll.lat, s + eps); else s = Math.min(ll.lat, n - eps);
     const anchor = (corner.includes("n") ? "s" : "n") + (corner.includes("w") ? "e" : "w");
-    const snapped = snapBbox([w, s, e, n], this.state.spec, anchor);
-    this.state.spec = { ...snapped.spec, preset: "custom" };
-    this.state.bbox = end ? snapped.bbox : [w, s, e, n];
+    const snapped = snapBbox([w, s, e, n], this.pick.spec, anchor);
+    this.pick.spec = { ...snapped.spec, preset: "custom" };
+    this.pick.bbox = end ? snapped.bbox : [w, s, e, n];
     this.#syncSpecInputs();
     this.#drawFrame();
     if (end) this.#schedulePreview();
@@ -385,19 +389,19 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!this.dragFrom) return;
     const dx = ll.lng - this.dragFrom.at.lng, dy = ll.lat - this.dragFrom.at.lat;
     const [w, s, e, n] = this.dragFrom.bbox;
-    this.state.bbox = [w + dx, s + dy, e + dx, n + dy];
+    this.pick.bbox = [w + dx, s + dy, e + dx, n + dy];
     this.#drawFrame();
   }
 
   #moveFrameTo(ll) {
-    this.state.bbox = bboxAround({ lng: ll.lng, lat: ll.lat }, this.state.spec);
+    this.pick.bbox = bboxAround({ lng: ll.lng, lat: ll.lat }, this.pick.spec);
     this.#drawFrame();
     this.#schedulePreview();
   }
 
   #reframe({ fit = false } = {}) {
-    const c = bboxCenter(this.state.bbox ?? [0, 0, 0, 0]);
-    this.state.bbox = bboxAround(c, this.state.spec);
+    const c = bboxCenter(this.pick.bbox ?? [0, 0, 0, 0]);
+    this.pick.bbox = bboxAround(c, this.pick.spec);
     this.#syncSpecInputs();
     this.#drawFrame();
     if (fit) this.#fitFrame();
@@ -405,20 +409,20 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #fitFrame(animate = true) {
-    const [w, s, e, n] = this.state.bbox;
+    const [w, s, e, n] = this.pick.bbox;
     this.map?.fitBounds([[w, s], [e, n]], { padding: 80, animate, maxZoom: 21 });
   }
 
   #syncSpecInputs() {
-    const { cols, rows, distance, units } = this.state.spec;
+    const { cols, rows, distance, units } = this.pick.spec;
     const set = (name, v) => { const el = this.$(`[name=${name}]`); if (el && document.activeElement !== el) el.value = v; };
     set("cols", cols); set("rows", rows); set("distance", distance); set("units", units);
-    for (const b of this.$$("[data-action=preset]")) b.classList.toggle("active", b.dataset.preset === this.state.spec.preset);
+    for (const b of this.$$("[data-action=preset]")) b.classList.toggle("active", b.dataset.preset === this.pick.spec.preset);
     if (this.scaleControl) this.scaleControl.setUnit(this.#imperial() ? "imperial" : "metric");
   }
 
   #updateSummary() {
-    const d = describeFrame(this.state.spec, this.state.gridPx);
+    const d = describeFrame(this.pick.spec, this.pick.gridPx);
     const el = this.$(".ofmmc-summary");
     if (!el) return;
     const m = unitMetres(d.units);
@@ -429,38 +433,38 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       ${d.shrunk && d.ok ? `<div class="ofmmc-warn">${L("Note.gridShrunk", { px: d.gridPx })}</div>` : ""}
       ${d.ok ? "" : `<div class="ofmmc-bad">${L("Error.too_big")}</div>`}`;
     const gen = this.$("[data-action=generate]");
-    if (gen) gen.disabled = !d.ok || this.state.busy;
+    if (gen) gen.disabled = !d.ok || this.pick.busy;
   }
 
   /* ------------------------------------------------------------------ worlds */
 
   async #selectWorld(slug, { initial = false } = {}) {
-    this.state.worldSlug = slug;
+    this.pick.worldSlug = slug;
     const world = this.world;
     for (const el of this.$$("[data-action=pickWorld]")) el.classList.toggle("selected", el.dataset.world === slug);
     const cur = this.$(".ofmmc-world-current");
     if (cur) cur.innerHTML = `<strong>${foundry.utils.escapeHTML?.(world.name) ?? world.name}</strong>${world.description ? `<small>${foundry.utils.escapeHTML?.(world.description) ?? world.description}</small>` : ""}${world.copyright ? `<small class="ofmmc-muted">${foundry.utils.escapeHTML?.(world.copyright) ?? world.copyright}</small>` : ""}`;
     this.$(".ofmmc-worlds")?.classList.remove("open");
-    if (!this.state.nameTouched) this.#suggestName();
+    if (!this.pick.nameTouched) this.#suggestName();
     if (!initial) {
-      this.state.bbox = bboxAround({ lng: world.base.lng, lat: world.base.lat }, this.state.spec);
-      this.state.place = "";
-      this.state.atDate = world.timed ? world.date ?? null : null;
+      this.pick.bbox = bboxAround({ lng: world.base.lng, lat: world.base.lat }, this.pick.spec);
+      this.pick.place = "";
+      this.pick.atDate = world.timed ? world.date ?? null : null;
       this.map.setStyle(styleFor(slug, { maptilerKey: setting("MAPTILER_KEY") }));
       this.map.jumpTo({ center: [world.base.lng, world.base.lat], zoom: world.base.zoom ?? 12 });
       this.$(".ofmmc-results")?.replaceChildren();
-    } else if (this.state.bbox) {
+    } else if (this.pick.bbox) {
       this.map.once("load", () => this.#fitFrame(false));
     }
-    if (world.slug === "ohm" && this.state.atDate == null) this.state.atDate = world.date ?? 1500;
+    if (world.slug === "ohm" && this.pick.atDate == null) this.pick.atDate = world.date ?? 1500;
     this.#updateDateRow();
     this.#setStatus(world.overviewOnly ? L("Note.overviewOnly") : "", world.overviewOnly ? "warn" : "");
     await this.#loadCapabilities();
   }
 
   async #loadCapabilities() {
-    const slug = this.state.worldSlug;
-    this.state.caps = null;
+    const slug = this.pick.worldSlug;
+    this.pick.caps = null;
     let caps = null;
     try {
       caps = await generatorClient().capabilities(slug);
@@ -468,15 +472,15 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       if (err.code === "down" || err.code === "timeout") this.#setStatus(L("Error.downShort", { url: setting("GENERATOR_URL") }), "warn");
       else if (err.code === "not_found") this.#setStatus(L("Note.noGeneratorData"), "warn");
     }
-    if (slug !== this.state.worldSlug) return; // the GM moved on
-    this.state.caps = caps;
+    if (slug !== this.pick.worldSlug) return; // the GM moved on
+    this.pick.caps = caps;
     const modes = renderModesFor(this.world, caps ?? (this.world.real ? null : { render: ["draw", "flat"] }));
     if (caps && !caps.render?.length && !this.world.real) modes.splice(0, modes.length, "map");
-    if (!modes.includes(this.state.renderMode)) this.state.renderMode = modes[0];
+    if (!modes.includes(this.pick.renderMode)) this.pick.renderMode = modes[0];
     const box = this.$(".ofmmc-modes");
     if (box) {
       box.innerHTML = modes.map((m) => `
-        <label class="ofmmc-mode"><input type="radio" name="renderMode" value="${m}" ${m === this.state.renderMode ? "checked" : ""}>
+        <label class="ofmmc-mode"><input type="radio" name="renderMode" value="${m}" ${m === this.pick.renderMode ? "checked" : ""}>
         <span><strong>${L(`Mode.${m}`)}</strong><small>${L(`Mode.${m}Hint`)}</small></span></label>`).join("");
     }
     const avail = {
@@ -492,22 +496,22 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       input.closest("label")?.classList.toggle("ofmmc-off", !ok);
       input.closest("label")?.setAttribute("title", ok ? "" : L("Note.layerMissing"));
     }
-    if (caps?.timed) { this.state.timed = true; this.#updateDateRow(); }
+    if (caps?.timed) { this.pick.timed = true; this.#updateDateRow(); }
     this.#preview();
   }
 
   #updateDateRow() {
     const row = this.$(".ofmmc-date");
     if (!row) return;
-    row.hidden = !this.state.timed;
+    row.hidden = !this.pick.timed;
     const input = this.$("[name=atDate]");
-    if (input && document.activeElement !== input) input.value = this.state.atDate ?? "";
+    if (input && document.activeElement !== input) input.value = this.pick.atDate ?? "";
   }
 
   #suggestName() {
     const input = this.$("[name=sceneName]");
-    const name = this.state.place ? `${this.state.place} (${this.world.name})` : this.world.name;
-    this.state.name = name;
+    const name = this.pick.place ? `${this.pick.place} (${this.world.name})` : this.world.name;
+    this.pick.name = name;
     if (input) input.value = name;
   }
 
@@ -520,7 +524,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     list.innerHTML = `<li class="ofmmc-muted"><i class="fas fa-spinner fa-spin"></i> ${L("Picker.Searching")}</li>`;
     try {
       let results;
-      const slug = this.state.worldSlug;
+      const slug = this.pick.worldSlug;
       if (slug === "osm" || slug === "ohm") {
         results = await geocode(q, { endpoint: slug === "osm" ? NOMINATIM : OHM_NOMINATIM, language: game.i18n.lang });
       } else {
@@ -541,11 +545,11 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   #goTo(r) {
-    this.state.place = r.name;
-    this.state.bbox = bboxAround({ lng: r.lon, lat: r.lat }, this.state.spec);
+    this.pick.place = r.name;
+    this.pick.bbox = bboxAround({ lng: r.lon, lat: r.lat }, this.pick.spec);
     this.#drawFrame();
     this.#fitFrame();
-    if (!this.state.nameTouched) this.#suggestName();
+    if (!this.pick.nameTouched) this.#suggestName();
     this.#schedulePreview();
   }
 
@@ -559,30 +563,30 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   async #preview() {
     const img = this.$(".ofmmc-preview img");
     const note = this.$(".ofmmc-preview small");
-    if (!img || !this.state.bbox || !this.state.renderMode) return;
+    if (!img || !this.pick.bbox || !this.pick.renderMode) return;
     this.previewAbort?.abort();
     const ctrl = new AbortController();
     this.previewAbort = ctrl;
-    const { cols, rows } = this.state.spec;
+    const { cols, rows } = this.pick.spec;
     const w = 360, h = Math.max(40, Math.round((360 * rows) / cols));
     // the server draws textures at the scene's scale: ask for the real size, scaled down
-    const px = scenePixels(this.state.spec, this.state.gridPx);
+    const px = scenePixels(this.pick.spec, this.pick.gridPx);
     note.textContent = L("Picker.PreviewLoading");
     img.classList.add("loading");
     try {
       let blob;
-      if (this.state.renderMode === "map") {
+      if (this.pick.renderMode === "map") {
         const out = await renderStyleImage({
-          maplibregl: globalThis.maplibregl, style: styleFor(this.state.worldSlug, { maptilerKey: setting("MAPTILER_KEY") }),
-          bbox: this.state.bbox, width: w * 2, height: h * 2, maxSide: 900,
-          transformRequest: (url) => this.#transform(url), atDateOhm: this.state.worldSlug === "ohm" ? this.state.atDate : null, timeoutMs: 45000
+          maplibregl: globalThis.maplibregl, style: styleFor(this.pick.worldSlug, { maptilerKey: setting("MAPTILER_KEY") }),
+          bbox: this.pick.bbox, width: w * 2, height: h * 2, maxSide: 900,
+          transformRequest: (url) => this.#transform(url), atDateOhm: this.pick.worldSlug === "ohm" ? this.pick.atDate : null, timeoutMs: 45000
         });
         blob = out.blob;
       } else {
         const scale = Math.min(1, 720 / Math.max(px.width, px.height));
         const out = await generatorClient().render({
-          world: this.state.worldSlug, bbox: this.state.bbox, width: Math.max(16, Math.round(px.width * scale)),
-          height: Math.max(16, Math.round(px.height * scale)), mode: this.state.renderMode, atDate: this.state.atDate
+          world: this.pick.worldSlug, bbox: this.pick.bbox, width: Math.max(16, Math.round(px.width * scale)),
+          height: Math.max(16, Math.round(px.height * scale)), mode: this.pick.renderMode, atDate: this.pick.atDate
         }, { signal: ctrl.signal, timeoutMs: 60000 });
         blob = out.blob;
       }
@@ -590,7 +594,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
       this.previewUrl = URL.createObjectURL(blob);
       img.src = this.previewUrl;
-      note.textContent = L(`Mode.${this.state.renderMode}`);
+      note.textContent = L(`Mode.${this.pick.renderMode}`);
     } catch (err) {
       if (err?.code === "cancelled" || ctrl.signal.aborted) return;
       note.textContent = this.#errorText(err);
@@ -602,14 +606,14 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   /* ------------------------------------------------------------------ generate */
 
   async #generate() {
-    if (this.state.busy) return;
-    const px = scenePixels(this.state.spec, this.state.gridPx);
+    if (this.pick.busy) return;
+    const px = scenePixels(this.pick.spec, this.pick.gridPx);
     if (!px.ok) return this.#showError(new GeneratorError("too_big", L("Error.too_big")));
     if (this.regenerate) {
       const ok = await confirmDialog(L("Picker.RegenerateConfirmTitle"), L("Picker.RegenerateConfirm", { name: this.opts.scene.name }));
       if (!ok) return;
     }
-    this.state.busy = true;
+    this.pick.busy = true;
     this.abort = new AbortController();
     this.#showProgress(true);
     this.#hideError();
@@ -617,10 +621,10 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     try {
       const c = this.map.getCenter();
       const result = await buildScene({
-        world: this.world, bbox: this.state.bbox, zoom: this.map.getZoom(), spec: this.state.spec,
-        gridPx: this.state.gridPx, padding: setting("PADDING") ?? 0.1, layers: { ...this.state.layers },
-        renderMode: this.state.renderMode, atDate: this.state.timed ? this.state.atDate : null,
-        place: this.state.place || null, name: this.state.name || null, scene: this.opts.scene ?? null,
+        world: this.world, bbox: this.pick.bbox, zoom: this.map.getZoom(), spec: this.pick.spec,
+        gridPx: this.pick.gridPx, padding: setting("PADDING") ?? 0.1, layers: { ...this.pick.layers },
+        renderMode: this.pick.renderMode, atDate: this.pick.timed ? this.pick.atDate : null,
+        place: this.pick.place || null, name: this.pick.name || null, scene: this.opts.scene ?? null,
         folder: this.opts.folder ?? null, client: generatorClient(), maplibregl: globalThis.maplibregl,
         center: { lng: c.lng, lat: c.lat }
       }, {
@@ -636,7 +640,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#showProgress(false);
       this.#showError(err);
     } finally {
-      this.state.busy = false;
+      this.pick.busy = false;
       this.#updateSummary();
     }
   }
@@ -714,8 +718,8 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onSearch() { this.#search(); }
   static #onPickResult(event, target) { const r = this.results?.[Number(target.dataset.index)]; if (r) this.#goTo(r); }
   static #onPreset(event, target) {
-    const units = ["ft", "yd", "mi"].includes(this.state.spec.units) ? "ft" : "m";
-    this.state.spec = presetSpec(target.dataset.preset, units);
+    const units = ["ft", "yd", "mi"].includes(this.pick.spec.units) ? "ft" : "m";
+    this.pick.spec = presetSpec(target.dataset.preset, units);
     this.#reframe({ fit: true });
   }
   static #onFrameView() {
@@ -725,7 +729,7 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onPreview() { this.#preview(); }
   static #onGenerate() { this.#generate(); }
   static #onCancel() {
-    if (this.state.busy) { this.abort?.abort(); return; }
+    if (this.pick.busy) { this.abort?.abort(); return; }
     this.close();
   }
   static #onViewScene() { this.lastScene?.view(); this.close(); }
@@ -735,14 +739,15 @@ export class MapPicker extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.regenerate) this.close();
   }
   static #onOpenSettings() {
-    const SC = foundry.applications?.settings?.SettingsConfig ?? globalThis.SettingsConfig;
+    // eslint-disable-next-line no-undef
+    const SC = foundry.applications?.settings?.SettingsConfig ?? (typeof SettingsConfig !== "undefined" ? SettingsConfig : null);
     new SC().render(true);
   }
   static async #onPartyPlace() {
     const { location } = tabulaLocation();
     if (!location) return ui.notifications.warn(L("Tabula.noPlace"));
-    if (location.world && location.world !== this.state.worldSlug) await this.#selectWorld(location.world);
-    if (location.atDate != null) { this.state.atDate = Number(location.atDate); this.#updateDateRow(); this.#applyDate(); }
+    if (location.world && location.world !== this.pick.worldSlug) await this.#selectWorld(location.world);
+    if (location.atDate != null) { this.pick.atDate = Number(location.atDate); this.#updateDateRow(); this.#applyDate(); }
     if (Number.isFinite(Number(location.lon)) && Number.isFinite(Number(location.lat))) {
       this.#goTo({ name: location.place || this.world.name, lon: Number(location.lon), lat: Number(location.lat) });
       return;
