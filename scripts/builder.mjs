@@ -45,6 +45,13 @@ async function folderFor(name) {
   return f?.id ?? null;
 }
 
+function canvasRedrawn(ms = 60000) {
+  return new Promise((resolve) => {
+    const id = Hooks.once("canvasReady", () => { clearTimeout(timer); resolve(); });
+    const timer = setTimeout(() => { Hooks.off("canvasReady", id); resolve(); }, ms);
+  });
+}
+
 /** The tree image for tiles: the setting, else Baileywiki's if that module is on, else Foundry's. */
 export function treeImage() {
   const set = setting("TREE_IMAGE");
@@ -138,7 +145,11 @@ export async function buildScene(p, { onStep = () => {}, onNote = () => {}, sign
       const ids = generated(coll);
       for (const part of chunks(ids, 500)) await scene.deleteEmbeddedDocuments(type, part);
     }
+    // The scene on screen redraws when its size or background change: wait for that, or the
+    // walls created next would be drawn into a canvas that is being torn down.
+    const redrawn = scene.isView ? canvasRedrawn() : null;
     await scene.update(data);
+    if (redrawn) await redrawn;
   } else {
     data.folder = p.folder ?? await folderFor(setting("SCENE_FOLDER"));
     scene = await Scene.implementation.create(data);
