@@ -1,0 +1,164 @@
+/* FantasyMaps Map Canvas: the picker, the Scenes-directory button and the scene-config section. */
+
+.ofmmc-app .window-content { padding: 0; overflow: hidden; }
+.ofmmc-picker {
+  --ofmmc-accent: #f0c419;
+  --ofmmc-accent-ink: #1d1a12;
+  --ofmmc-panel: rgba(255, 255, 255, 0.05);
+  --ofmmc-line: rgba(127, 127, 127, 0.35);
+  --ofmmc-bad: #e0605a;
+  --ofmmc-warn: #d99a29;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: 100%;
+  min-height: 0;
+  font-size: 13px;
+}
+.ofmmc-side {
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  border-right: 1px solid var(--ofmmc-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ofmmc-step { display: flex; flex-direction: column; gap: 6px; }
+.ofmmc-step h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0;
+  font-size: 14px; font-weight: 700;
+}
+.ofmmc-num {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ofmmc-accent); color: var(--ofmmc-accent-ink); font-size: 11px; flex: none;
+}
+.ofmmc-hint, .ofmmc-muted { opacity: 0.75; font-size: 12px; margin: 0; }
+.ofmmc-inline { display: flex; gap: 4px; align-items: center; }
+.ofmmc-inline input { flex: 1; }
+.ofmmc-small { flex: none; width: auto; line-height: 24px; padding: 0 8px; font-size: 12px; }
+.ofmmc-wide { width: 100%; }
+.ofmmc-bad { color: var(--ofmmc-bad); }
+.ofmmc-warn { color: var(--ofmmc-warn); }
+
+.ofmmc-world-row { display: flex; gap: 6px; align-items: flex-start; }
+.ofmmc-world-current { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ofmmc-world-current strong { font-size: 15px; }
+.ofmmc-world-current small { font-size: 11px; line-height: 1.3; }
+.ofmmc-worlds { display: none; flex-direction: column; gap: 6px; }
+.ofmmc-worlds.open { display: flex; }
+.ofmmc-world-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--ofmmc-line); border-radius: 4px; }
+.ofmmc-group h4 {
+  position: sticky; top: 0; margin: 0; padding: 3px 8px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.06em; background: var(--color-bg-option, #2b2a33); color: var(--color-text-light-highlight, #eee); border: 0;
+}
+.ofmmc-world {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-radius: 0;
+  background: transparent; padding: 4px 8px; line-height: 1.2; color: inherit;
+}
+.ofmmc-world:hover, .ofmmc-world:focus-visible { background: var(--ofmmc-panel); box-shadow: none; }
+.ofmmc-world.selected { background: rgba(240, 196, 25, 0.22); }
+.ofmmc-world-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.ofmmc-world-text small { opacity: 0.7; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ofmmc-swatch { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; flex: none; color: #fff; font-size: 11px; }
+.ofmmc-swatch-fantasy { background: #7a5a2f; }
+.ofmmc-swatch-scifi { background: #2f557a; }
+.ofmmc-swatch-space { background: #3a2f7a; }
+.ofmmc-swatch-real { background: #2f7a4a; }
+
+.ofmmc-results { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; }
+.ofmmc-results li { margin: 0 0 2px; }
+.ofmmc-results button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; line-height: 1.25; padding: 3px 6px; }
+.ofmmc-results small { opacity: 0.7; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ofmmc-attrib { font-size: 10px; opacity: 0.7; padding-top: 2px; }
+
+.ofmmc-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ofmmc-presets button { font-size: 12px; line-height: 24px; padding: 0 2px; }
+.ofmmc-presets button.active { background: var(--ofmmc-accent); color: var(--ofmmc-accent-ink); }
+.ofmmc-grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ofmmc-grid-inputs label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+.ofmmc-grid-inputs select { flex: none; width: 60px; }
+.ofmmc-summary {
+  background: var(--ofmmc-panel); border: 1px solid var(--ofmmc-line); border-radius: 4px; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 2px; font-size: 12px;
+}
+
+.ofmmc-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.ofmmc-layers label { display: flex; align-items: center; gap: 6px; }
+.ofmmc-layers label.ofmmc-off { opacity: 0.45; }
+
+.ofmmc-modes { display: flex; flex-direction: column; gap: 4px; }
+.ofmmc-mode { display: flex; gap: 6px; align-items: flex-start; }
+.ofmmc-mode span { display: flex; flex-direction: column; }
+.ofmmc-mode small { opacity: 0.7; font-size: 11px; }
+.ofmmc-preview { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.ofmmc-preview img {
+  width: 100%; min-height: 80px; max-height: 220px; object-fit: contain; border: 1px solid var(--ofmmc-line);
+  border-radius: 4px; background: #111;
+}
+.ofmmc-preview img.loading { opacity: 0.45; }
+.ofmmc-preview figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+.ofmmc-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ofmmc-mapwrap { position: relative; flex: 1; min-height: 0; }
+.ofmmc-map { position: absolute; inset: 0; }
+.ofmmc-map-hint {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%); pointer-events: none;
+  background: rgba(20, 20, 20, 0.78); color: #f3f3f3; padding: 4px 10px; border-radius: 12px; font-size: 12px;
+}
+.ofmmc-handle {
+  width: 16px; height: 16px; background: var(--ofmmc-accent, #f0c419); border: 2px solid #1d1a12;
+  border-radius: 3px; cursor: nwse-resize; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.ofmmc-handle-ne, .ofmmc-handle-sw { cursor: nesw-resize; }
+.ofmmc-move {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; cursor: move;
+  background: rgba(29, 26, 18, 0.85); color: #f0c419; border: 2px solid #f0c419; font-size: 14px;
+}
+.ofmmc-progress { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); z-index: 5; }
+.ofmmc-progress[hidden] { display: none; }
+.ofmmc-progress-card {
+  min-width: 320px; max-width: 460px; background: #1f1e24; color: #f0f0f0; border-radius: 8px; padding: 16px 20px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+.ofmmc-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.ofmmc-steps li { display: flex; align-items: center; gap: 10px; opacity: 0.55; }
+.ofmmc-steps li.active, .ofmmc-steps li.done { opacity: 1; }
+.ofmmc-step-icon { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #888; flex: none; }
+.ofmmc-steps li.active .ofmmc-step-icon { border-color: #f0c419; border-top-color: transparent; animation: ofmmc-spin 0.9s linear infinite; }
+.ofmmc-steps li.done .ofmmc-step-icon { background: #4caf6a; border-color: #4caf6a; }
+@keyframes ofmmc-spin { to { transform: rotate(360deg); } }
+.ofmmc-done h3 { margin: 0 0 6px; border: 0; color: #fff; }
+.ofmmc-done ul { margin: 6px 0; padding-left: 18px; font-size: 12px; opacity: 0.85; }
+.ofmmc-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ofmmc-buttons button { flex: 1; color: #f0f0f0; }
+
+.ofmmc-error {
+  display: flex; gap: 10px; padding: 8px 12px; border-top: 2px solid var(--ofmmc-bad);
+  background: rgba(224, 96, 90, 0.12);
+}
+.ofmmc-error[hidden] { display: none; }
+.ofmmc-error > i { color: var(--ofmmc-bad); font-size: 18px; padding-top: 2px; }
+.ofmmc-error p { margin: 2px 0 4px; }
+.ofmmc-error code { word-break: break-all; font-size: 11px; }
+.ofmmc-error-buttons { display: flex; gap: 6px; margin-top: 4px; }
+.ofmmc-error-buttons button { width: auto; flex: none; line-height: 24px; padding: 0 10px; }
+.ofmmc-footer { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--ofmmc-line); }
+.ofmmc-footer .ofmmc-status { flex: 1; font-size: 12px; }
+.ofmmc-status[data-kind="warn"] { color: var(--ofmmc-warn); }
+.ofmmc-status[data-kind="error"] { color: var(--ofmmc-bad); }
+.ofmmc-footer button { flex: none; width: auto; padding: 0 14px; line-height: 30px; }
+.ofmmc-primary { background: var(--ofmmc-accent, #f0c419) !important; color: #1d1a12 !important; font-weight: 700; border-color: #b8930e !important; }
+.ofmmc-primary:disabled { opacity: 0.5; }
+.ofmmc-regen-note { margin: 0; padding: 6px 8px; border-radius: 4px; background: rgba(240, 196, 25, 0.15); font-size: 12px; }
+
+/* Scenes directory: "From a FantasyMaps map" */
+.ofmmc-directory-button { flex: 0 0 100%; margin-top: 2px; }
+.ofmmc-create-choice { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 2px; padding-top: 6px; border-top: 1px solid rgba(127, 127, 127, 0.35); }
+.ofmmc-create-choice p { margin: 0; font-size: 12px; opacity: 0.8; }
+
+/* Scene configuration: the Map section */
+.ofmmc-scene-map { border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 6px; padding: 6px 10px 10px; margin: 8px 0; }
+.ofmmc-scene-map legend { padding: 0 6px; font-weight: 700; }
+.ofmmc-scene-map dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: 12px; }
+.ofmmc-scene-map dt { opacity: 0.75; }
+.ofmmc-scene-map dd { margin: 0; overflow-wrap: anywhere; }
+.ofmmc-scene-map .ofmmc-buttons button { line-height: 26px; color: inherit; }

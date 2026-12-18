@@ -54,7 +54,7 @@ jobs:
       - name: Build module.zip
         run: |
           zip -r module.zip . \
-            -x '.git/*' '.github/*' '.gitignore' '.gitattributes' 'module.zip'
+            -x '.git/*' '.github/*' 'test/*' '.gitignore' '.gitattributes' 'module.zip'
           ls -lh module.zip
 
       - name: Create or update GitHub release

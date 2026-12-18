@@ -1,0 +1,215 @@
+{
+  "OFMMC": {
+    "Picker": {
+      "Title": "New scene from a FantasyMaps map",
+      "TitleRegenerate": "Regenerate scene: {name}",
+      "RegenerateNote": "Same frame, new options. Walls, lights and tiles made by this module are replaced; tokens, notes and anything you drew yourself stay.",
+      "RegenerateConfirmTitle": "Regenerate the scene?",
+      "RegenerateConfirm": "\"{name}\" gets a new background and its generated walls, lights and tiles are replaced. Tokens and anything you added yourself stay.",
+      "World": "World",
+      "ChangeWorld": "Change",
+      "FilterWorlds": "Filter worlds (name or tag)…",
+      "Timed": "Has a timeline: pick a year",
+      "Place": "Place",
+      "SearchPlaceholder": "Search a place (city, building…)",
+      "Search": "Search",
+      "Searching": "Searching…",
+      "NoResults": "Nothing found. Try another name, or move the map and right-click.",
+      "NominatimCredit": "Search by Nominatim, data © OpenStreetMap contributors",
+      "OhmCredit": "Search by OpenHistoricalMap's Nominatim",
+      "Frame": "Frame",
+      "Cols": "Squares across",
+      "Rows": "Squares down",
+      "Square": "One square is",
+      "GridPx": "Pixels per square",
+      "FrameHint": "Drag the yellow corners to resize (it snaps to whole squares), drag the middle to move, or right-click the map to put the frame there.",
+      "FrameView": "Put the frame in the middle of the map",
+      "Layers": "What to build",
+      "Look": "Background",
+      "Preview": "Preview of the background",
+      "RefreshPreview": "Refresh the preview",
+      "PreviewLoading": "Drawing the preview…",
+      "Date": "Date",
+      "Year": "Year",
+      "DateHint": "This world changes over time: the map and the scene show it in this year.",
+      "Name": "Scene name",
+      "NamePlaceholder": "Name of the new scene",
+      "MapHint": "The yellow frame is your scene. Right-click to move it here.",
+      "Cancel": "Cancel",
+      "Create": "Create scene",
+      "Regenerate": "Regenerate scene",
+      "Resize": "Drag to resize the frame",
+      "Move": "Drag to move the frame",
+      "OpenSettings": "Module settings",
+      "Details": "Details",
+      "Retry": "Try again"
+    },
+    "Group": {
+      "fantasy": "Fantasy",
+      "scifi": "Sci-fi",
+      "space": "Star systems (overview only)",
+      "real": "Real world"
+    },
+    "Preset": {
+      "encounter": "Encounter",
+      "building": "Building",
+      "town": "Town",
+      "region": "Region"
+    },
+    "Summary": {
+      "squares": "squares",
+      "each": "each",
+      "perSquare": "per square"
+    },
+    "Layer": {
+      "walls": "Walls & windows",
+      "doors": "Doors",
+      "lights": "Lights",
+      "tiles": "Trees (tiles)"
+    },
+    "Mode": {
+      "draw": "Battle map",
+      "drawHint": "Textured floors, walls, water and greenery, drawn by the generator.",
+      "flat": "Flat colours",
+      "flatHint": "Plain colours: quick, and easy to draw over.",
+      "map": "As on the map",
+      "mapHint": "The map's own style, drawn in your browser.",
+      "photo": "Aerial photo",
+      "photoHint": "Satellite imagery of the real place.",
+      "streets": "Street map",
+      "streetsHint": "A street map of the real place."
+    },
+    "Step": {
+      "vectors": "Fetching walls, doors and lights…",
+      "background": "Drawing the background…",
+      "upload": "Uploading the background…",
+      "scene": "Building the scene…"
+    },
+    "Done": {
+      "title": "\"{name}\" is ready",
+      "counts": "{walls} walls, {doors} doors, {lights} lights, {tiles} tiles.",
+      "notification": "FantasyMaps: scene \"{name}\" is ready.",
+      "view": "View scene",
+      "configure": "Configure",
+      "again": "Make another",
+      "close": "Close"
+    },
+    "ErrorTitle": {
+      "down": "The scene generator does not answer",
+      "timeout": "The scene generator took too long",
+      "licence": "A licence key is needed",
+      "not_found": "The generator does not know this world",
+      "too_big": "The scene is too big",
+      "bad_request": "The generator did not understand the request",
+      "upstream": "A map source is down or busy",
+      "server": "Something went wrong",
+      "upload": "The background could not be uploaded"
+    },
+    "Error": {
+      "down": "Nothing answers at {url}. It may be down for a moment: try again later, or check the Scene generator URL in the module settings.",
+      "downShort": "The scene generator at {url} does not answer: the map still works, but scenes cannot be made now.",
+      "timeout": "The generator did not finish in time. Try a smaller frame or fewer layers.",
+      "licence": "This world needs a FantasyMaps licence key. Enter yours in the module settings (it stays in this browser). {detail}",
+      "not_found": "The generator has no data for this world. {detail}",
+      "too_big": "This frame is too big for one scene: use fewer squares or fewer pixels per square (at most 16384 pixels a side).",
+      "bad_request": "{detail}",
+      "upstream": "{detail}",
+      "server": "The generator failed: {detail}",
+      "upload": "Foundry refused the upload. Check that you may upload files.",
+      "catalogue": "The list of worlds could not be loaded: only the real-world maps are offered.",
+      "style": "The map of {world} could not be loaded.",
+      "noMapLibre": "The map library did not load. Reload Foundry and try again.",
+      "cancelled": "Cancelled."
+    },
+    "Note": {
+      "gridShrunk": "To fit, the grid is {px} pixels per square.",
+      "noVectors": "No walls or lights this time: {detail}",
+      "licenceMoved": "FantasyMaps Map Canvas: your licence key moved from the world settings (which every player can read) to this browser's settings.",
+      "overviewOnly": "A star system: its map is an overview, with no buildings to make walls from.",
+      "noGeneratorData": "The generator has no data for this world: choose \"As on the map\".",
+      "layerMissing": "This world has no data for this.",
+      "gmOnly": "Only a GM can make scenes.",
+      "sceneMissing": "FantasyMaps: that scene no longer exists."
+    },
+    "ServerNote": {
+      "region_scale": "A region-sized frame: no walls, doors, lights or trees (those are made for frames up to a few kilometres).",
+      "no_buildings": "This place has no buildings in the world's data, so there are no walls."
+    },
+    "Tabula": {
+      "button": "Open the party's place",
+      "noPlace": "Tabula has no place for the party yet (set it from the Table tab)."
+    },
+    "Directory": {
+      "button": "From a FantasyMaps map",
+      "tooltip": "Make a scene from a FantasyMaps world or a real-world map"
+    },
+    "CreateDialog": {
+      "hint": "Or start from a map: a fantasy world, a real place, or the past."
+    },
+    "SceneConfig": {
+      "legend": "Map (FantasyMaps)",
+      "world": "World",
+      "place": "Place",
+      "bounds": "Bounds (W, S, E, N)",
+      "scale": "Scale",
+      "scaleText": "{cols} × {rows} squares of {distance} {units}, {px} px per square ({w} × {h})",
+      "legacyScale": "Made with version 1 (no scale recorded).",
+      "look": "Background and layers",
+      "made": "Made",
+      "hint": "Regenerate keeps the frame and lets you change the look and layers. Save or close this sheet first if you changed anything.",
+      "regenerate": "Regenerate…",
+      "open": "Open on the map",
+      "notGenerated": "This scene was not made from a FantasyMaps map."
+    },
+    "Controls": {
+      "open": "New scene from a FantasyMaps map"
+    },
+    "Headless": {
+      "working": "FantasyMaps: making \"{name}\"…"
+    },
+    "Settings": {
+      "LICENCE_KEY": {
+        "Name": "Licence key",
+        "Hint": "Your FantasyMaps licence key (www.fantasymaps.org or Patreon). Only some worlds need one. Kept in this browser only: players never see it, and each GM enters their own."
+      },
+      "GENERATOR_URL": {
+        "Name": "Scene generator URL",
+        "Hint": "The server that makes walls, lights and backgrounds. Leave it at https://vectors.fantasymaps.org unless you run your own."
+      },
+      "MAPTILER_KEY": {
+        "Name": "MapTiler key (optional)",
+        "Hint": "For MapTiler's street map of the real world in the picker. Without it the picker uses OpenFreeMap. Kept in this browser only."
+      },
+      "UNITS": {
+        "Name": "Units",
+        "Hint": "Feet (5 ft squares) or metres (1.5 m squares) for new scenes.",
+        "ft": "Feet",
+        "m": "Metres"
+      },
+      "PRESET": {
+        "Name": "Starting frame",
+        "Hint": "The frame the picker starts with."
+      },
+      "GRID_PX": {
+        "Name": "Pixels per square",
+        "Hint": "Grid size of new scenes. Big frames get smaller squares to stay under 16384 pixels a side."
+      },
+      "PADDING": {
+        "Name": "Scene padding",
+        "Hint": "Space around the map, as a share of its size (Foundry's padding)."
+      },
+      "SCENE_FOLDER": {
+        "Name": "Folder for new scenes",
+        "Hint": "New scenes go in this folder of the Scenes directory (made if missing). Empty: no folder."
+      },
+      "TREE_IMAGE": {
+        "Name": "Tree tile image",
+        "Hint": "The image of tree tiles (when \"Trees (tiles)\" is on). Empty: Baileywiki's cypress if that module is active, else a Foundry icon."
+      },
+      "TABULA_LOCATION": {
+        "Name": "Use Tabula's party place",
+        "Hint": "With Tabula for Foundry active, the picker offers \"Open the party's place\"."
+      }
+    }
+  }
+}

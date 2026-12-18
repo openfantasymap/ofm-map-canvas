@@ -1,8 +1,8 @@
 {
   "id": "ofm-map-canvas",
-  "title": "FantasyMaps map canvas",
-  "description": "Create scenes with FantasyMaps vectors.",
-  "version": "This is auto replaced",
+  "title": "FantasyMaps Map Canvas",
+  "description": "Make scenes from FantasyMaps worlds, OpenStreetMap and OpenHistoricalMap: pick a world, find a place, frame the scene with real scale, and get the background, walls, doors and lights. Lives in Foundry's Create Scene flow.",
+  "version": "2.0.0",
   "authors": [
     {
       "name": "FantasyMaps [OpenHistoryMap team]",
@@ -11,22 +11,50 @@
     }
   ],
   "compatibility": {
-    "minimum": 11,
-    "verified": 13
+    "minimum": "12",
+    "verified": "13"
   },
   "esmodules": [
-    "modules/map-canvas.js"
+    "scripts/main.mjs"
   ],
   "scripts": [
     "modules/vendor/maplibre-gl.js"
   ],
   "styles": [
-    "modules/vendor/maplibre-gl.css"
+    "modules/vendor/maplibre-gl.css",
+    "styles/map-canvas.css"
   ],
-  "url": "https://github.com/openfantasymap/ofm-map-canvas",
-  "manifest": "https://raw.githubusercontent.com/openfantasymap/ofm-map-canvas/main/module.json",
-  "download": "This is auto replaced",
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "languages/en.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "languages/it.json"
+    }
+  ],
   "relationships": {
-    "requires": []
-  }
+    "recommends": [
+      {
+        "id": "ofm-shared-world",
+        "type": "module",
+        "reason": "Shows other tables' actors live on scenes made from FantasyMaps worlds."
+      },
+      {
+        "id": "tabula-foundry",
+        "type": "module",
+        "reason": "Opens the picker at the party's place."
+      }
+    ]
+  },
+  "url": "https://github.com/openfantasymap/ofm-map-canvas",
+  "manifest": "https://github.com/openfantasymap/ofm-map-canvas/releases/latest/download/module.json",
+  "download": "https://github.com/openfantasymap/ofm-map-canvas/releases/latest/download/module.zip",
+  "bugs": "https://github.com/openfantasymap/ofm-map-canvas/issues",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "license": "LICENSE"
 }

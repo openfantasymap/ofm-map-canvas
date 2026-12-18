@@ -1,0 +1,215 @@
+{
+  "OFMMC": {
+    "Picker": {
+      "Title": "Nuova scena da una mappa FantasyMaps",
+      "TitleRegenerate": "Rigenera la scena: {name}",
+      "RegenerateNote": "Stessa inquadratura, nuove opzioni. Muri, luci e tile creati da questo modulo vengono sostituiti; token, note e quello che hai disegnato tu restano.",
+      "RegenerateConfirmTitle": "Rigenerare la scena?",
+      "RegenerateConfirm": "\"{name}\" avrà un nuovo sfondo e i suoi muri, luci e tile generati verranno sostituiti. Token e quello che hai aggiunto tu restano.",
+      "World": "Mondo",
+      "ChangeWorld": "Cambia",
+      "FilterWorlds": "Filtra i mondi (nome o tag)…",
+      "Timed": "Ha una linea del tempo: scegli un anno",
+      "Place": "Luogo",
+      "SearchPlaceholder": "Cerca un luogo (città, edificio…)",
+      "Search": "Cerca",
+      "Searching": "Ricerca in corso…",
+      "NoResults": "Nessun risultato. Prova un altro nome, oppure sposta la mappa e fai clic destro.",
+      "NominatimCredit": "Ricerca di Nominatim, dati © contributori di OpenStreetMap",
+      "OhmCredit": "Ricerca del Nominatim di OpenHistoricalMap",
+      "Frame": "Inquadratura",
+      "Cols": "Quadretti in larghezza",
+      "Rows": "Quadretti in altezza",
+      "Square": "Un quadretto è",
+      "GridPx": "Pixel per quadretto",
+      "FrameHint": "Trascina gli angoli gialli per ridimensionare (si allinea ai quadretti interi), trascina il centro per spostare, o fai clic destro sulla mappa per portare lì l'inquadratura.",
+      "FrameView": "Porta l'inquadratura al centro della mappa",
+      "Layers": "Cosa costruire",
+      "Look": "Sfondo",
+      "Preview": "Anteprima dello sfondo",
+      "RefreshPreview": "Aggiorna l'anteprima",
+      "PreviewLoading": "Disegno l'anteprima…",
+      "Date": "Data",
+      "Year": "Anno",
+      "DateHint": "Questo mondo cambia nel tempo: la mappa e la scena lo mostrano in quest'anno.",
+      "Name": "Nome della scena",
+      "NamePlaceholder": "Nome della nuova scena",
+      "MapHint": "Il riquadro giallo è la tua scena. Clic destro per spostarlo qui.",
+      "Cancel": "Annulla",
+      "Create": "Crea la scena",
+      "Regenerate": "Rigenera la scena",
+      "Resize": "Trascina per ridimensionare l'inquadratura",
+      "Move": "Trascina per spostare l'inquadratura",
+      "OpenSettings": "Impostazioni del modulo",
+      "Details": "Dettagli",
+      "Retry": "Riprova"
+    },
+    "Group": {
+      "fantasy": "Fantasy",
+      "scifi": "Fantascienza",
+      "space": "Sistemi stellari (solo panoramica)",
+      "real": "Mondo reale"
+    },
+    "Preset": {
+      "encounter": "Scontro",
+      "building": "Edificio",
+      "town": "Città",
+      "region": "Regione"
+    },
+    "Summary": {
+      "squares": "quadretti",
+      "each": "ciascuno",
+      "perSquare": "per quadretto"
+    },
+    "Layer": {
+      "walls": "Muri e finestre",
+      "doors": "Porte",
+      "lights": "Luci",
+      "tiles": "Alberi (tile)"
+    },
+    "Mode": {
+      "draw": "Battle map",
+      "drawHint": "Pavimenti, muri, acqua e verde con texture, disegnati dal generatore.",
+      "flat": "Colori piatti",
+      "flatHint": "Colori semplici: veloce, e facile da disegnarci sopra.",
+      "map": "Come sulla mappa",
+      "mapHint": "Lo stile della mappa stessa, disegnato nel tuo browser.",
+      "photo": "Foto aerea",
+      "photoHint": "Immagini satellitari del luogo reale.",
+      "streets": "Stradario",
+      "streetsHint": "Una mappa stradale del luogo reale."
+    },
+    "Step": {
+      "vectors": "Recupero muri, porte e luci…",
+      "background": "Disegno lo sfondo…",
+      "upload": "Carico lo sfondo…",
+      "scene": "Costruisco la scena…"
+    },
+    "Done": {
+      "title": "\"{name}\" è pronta",
+      "counts": "{walls} muri, {doors} porte, {lights} luci, {tiles} tile.",
+      "notification": "FantasyMaps: la scena \"{name}\" è pronta.",
+      "view": "Vai alla scena",
+      "configure": "Configura",
+      "again": "Creane un'altra",
+      "close": "Chiudi"
+    },
+    "ErrorTitle": {
+      "down": "Il generatore di scene non risponde",
+      "timeout": "Il generatore di scene ci ha messo troppo",
+      "licence": "Serve una chiave di licenza",
+      "not_found": "Il generatore non conosce questo mondo",
+      "too_big": "La scena è troppo grande",
+      "bad_request": "Il generatore non ha capito la richiesta",
+      "upstream": "Una fonte della mappa è giù o occupata",
+      "server": "Qualcosa è andato storto",
+      "upload": "Non è stato possibile caricare lo sfondo"
+    },
+    "Error": {
+      "down": "A {url} non risponde nessuno. Potrebbe essere giù per poco: riprova più tardi, o controlla l'URL del generatore di scene nelle impostazioni del modulo.",
+      "downShort": "Il generatore di scene a {url} non risponde: la mappa funziona, ma ora non si possono creare scene.",
+      "timeout": "Il generatore non ha finito in tempo. Prova un'inquadratura più piccola o meno livelli.",
+      "licence": "Questo mondo richiede una chiave di licenza FantasyMaps. Inserisci la tua nelle impostazioni del modulo (resta in questo browser). {detail}",
+      "not_found": "Il generatore non ha dati per questo mondo. {detail}",
+      "too_big": "L'inquadratura è troppo grande per una scena: usa meno quadretti o meno pixel per quadretto (al massimo 16384 pixel per lato).",
+      "bad_request": "{detail}",
+      "upstream": "{detail}",
+      "server": "Il generatore ha fallito: {detail}",
+      "upload": "Foundry ha rifiutato il caricamento. Controlla di avere il permesso di caricare file.",
+      "catalogue": "Non è stato possibile caricare l'elenco dei mondi: sono disponibili solo le mappe del mondo reale.",
+      "style": "Non è stato possibile caricare la mappa di {world}.",
+      "noMapLibre": "La libreria della mappa non si è caricata. Ricarica Foundry e riprova.",
+      "cancelled": "Annullato."
+    },
+    "Note": {
+      "gridShrunk": "Per starci, la griglia è di {px} pixel per quadretto.",
+      "noVectors": "Niente muri né luci questa volta: {detail}",
+      "licenceMoved": "FantasyMaps Map Canvas: la tua chiave di licenza è stata spostata dalle impostazioni del mondo (che ogni giocatore può leggere) alle impostazioni di questo browser.",
+      "overviewOnly": "Un sistema stellare: la sua mappa è una panoramica, senza edifici da cui ricavare muri.",
+      "noGeneratorData": "Il generatore non ha dati per questo mondo: scegli \"Come sulla mappa\".",
+      "layerMissing": "Questo mondo non ha dati per questo.",
+      "gmOnly": "Solo un GM può creare scene.",
+      "sceneMissing": "FantasyMaps: quella scena non esiste più."
+    },
+    "ServerNote": {
+      "region_scale": "Un'inquadratura grande come una regione: niente muri, porte, luci o alberi (si creano per inquadrature fino a qualche chilometro).",
+      "no_buildings": "In questo luogo i dati del mondo non hanno edifici, quindi non ci sono muri."
+    },
+    "Tabula": {
+      "button": "Apri il luogo del gruppo",
+      "noPlace": "Tabula non ha ancora un luogo per il gruppo (impostalo dalla scheda Tavolo)."
+    },
+    "Directory": {
+      "button": "Da una mappa FantasyMaps",
+      "tooltip": "Crea una scena da un mondo FantasyMaps o da una mappa del mondo reale"
+    },
+    "CreateDialog": {
+      "hint": "Oppure parti da una mappa: un mondo fantasy, un luogo reale o il passato."
+    },
+    "SceneConfig": {
+      "legend": "Mappa (FantasyMaps)",
+      "world": "Mondo",
+      "place": "Luogo",
+      "bounds": "Confini (O, S, E, N)",
+      "scale": "Scala",
+      "scaleText": "{cols} × {rows} quadretti da {distance} {units}, {px} px per quadretto ({w} × {h})",
+      "legacyScale": "Creata con la versione 1 (scala non registrata).",
+      "look": "Sfondo e livelli",
+      "made": "Creata",
+      "hint": "Rigenera mantiene l'inquadratura e ti fa cambiare aspetto e livelli. Se hai cambiato qualcosa qui, prima salva o chiudi questa scheda.",
+      "regenerate": "Rigenera…",
+      "open": "Apri sulla mappa",
+      "notGenerated": "Questa scena non è stata creata da una mappa FantasyMaps."
+    },
+    "Controls": {
+      "open": "Nuova scena da una mappa FantasyMaps"
+    },
+    "Headless": {
+      "working": "FantasyMaps: creo \"{name}\"…"
+    },
+    "Settings": {
+      "LICENCE_KEY": {
+        "Name": "Chiave di licenza",
+        "Hint": "La tua chiave di licenza FantasyMaps (www.fantasymaps.org o Patreon). Serve solo per alcuni mondi. Resta solo in questo browser: i giocatori non la vedono mai, e ogni GM inserisce la propria."
+      },
+      "GENERATOR_URL": {
+        "Name": "URL del generatore di scene",
+        "Hint": "Il server che crea muri, luci e sfondi. Lascia https://vectors.fantasymaps.org a meno che tu non ne gestisca uno tuo."
+      },
+      "MAPTILER_KEY": {
+        "Name": "Chiave MapTiler (facoltativa)",
+        "Hint": "Per lo stradario MapTiler del mondo reale nel selettore. Senza, il selettore usa OpenFreeMap. Resta solo in questo browser."
+      },
+      "UNITS": {
+        "Name": "Unità",
+        "Hint": "Piedi (quadretti da 5 ft) o metri (quadretti da 1,5 m) per le nuove scene.",
+        "ft": "Piedi",
+        "m": "Metri"
+      },
+      "PRESET": {
+        "Name": "Inquadratura iniziale",
+        "Hint": "L'inquadratura con cui parte il selettore."
+      },
+      "GRID_PX": {
+        "Name": "Pixel per quadretto",
+        "Hint": "Dimensione della griglia delle nuove scene. Le inquadrature grandi hanno quadretti più piccoli per restare sotto i 16384 pixel per lato."
+      },
+      "PADDING": {
+        "Name": "Margine della scena",
+        "Hint": "Spazio attorno alla mappa, come frazione della sua dimensione (il padding di Foundry)."
+      },
+      "SCENE_FOLDER": {
+        "Name": "Cartella per le nuove scene",
+        "Hint": "Le nuove scene finiscono in questa cartella della directory Scene (creata se manca). Vuoto: nessuna cartella."
+      },
+      "TREE_IMAGE": {
+        "Name": "Immagine dei tile albero",
+        "Hint": "L'immagine dei tile albero (quando \"Alberi (tile)\" è attivo). Vuoto: il cipresso di Baileywiki se quel modulo è attivo, altrimenti un'icona di Foundry."
+      },
+      "TABULA_LOCATION": {
+        "Name": "Usa il luogo del gruppo di Tabula",
+        "Hint": "Con Tabula for Foundry attivo, il selettore offre \"Apri il luogo del gruppo\"."
+      }
+    }
+  }
+}

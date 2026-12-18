@@ -1,0 +1,127 @@
+<div class="ofmmc-picker">
+  <aside class="ofmmc-side">
+    {{#if regenerate}}
+    <p class="ofmmc-regen-note"><i class="fas fa-rotate"></i> {{localize "OFMMC.Picker.RegenerateNote"}}</p>
+    {{/if}}
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">1</span>{{localize "OFMMC.Picker.World"}}</h3>
+      <div class="ofmmc-world-row">
+        <div class="ofmmc-world-current"></div>
+        <button type="button" class="ofmmc-small" data-action="toggleWorlds"><i class="fas fa-globe"></i> {{localize "OFMMC.Picker.ChangeWorld"}}</button>
+      </div>
+      <div class="ofmmc-worlds">
+        <input type="search" name="worldFilter" placeholder="{{localize 'OFMMC.Picker.FilterWorlds'}}" aria-label="{{localize 'OFMMC.Picker.FilterWorlds'}}">
+        {{#if catalogueError}}<p class="ofmmc-bad">{{localize "OFMMC.Error.catalogue"}}</p>{{/if}}
+        <div class="ofmmc-world-list">
+          {{#each groups}}
+          <div class="ofmmc-group">
+            <h4>{{label}}</h4>
+            {{#each worlds}}
+            <button type="button" class="ofmmc-world {{#if selected}}selected{{/if}}" data-action="pickWorld" data-world="{{slug}}" title="{{description}}">
+              <span class="ofmmc-swatch ofmmc-swatch-{{group}}">{{#if real}}<i class="fas fa-earth-europe"></i>{{else}}<i class="fas fa-map"></i>{{/if}}</span>
+              <span class="ofmmc-world-text"><strong>{{name}}</strong>{{#if tagsText}}<small>{{tagsText}}</small>{{/if}}</span>
+              {{#if timed}}<i class="fas fa-clock ofmmc-muted" title="{{localize 'OFMMC.Picker.Timed'}}"></i>{{/if}}
+            </button>
+            {{/each}}
+          </div>
+          {{/each}}
+        </div>
+      </div>
+    </section>
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">2</span>{{localize "OFMMC.Picker.Place"}}</h3>
+      <div class="ofmmc-inline">
+        <input type="search" name="placeQuery" placeholder="{{localize 'OFMMC.Picker.SearchPlaceholder'}}" aria-label="{{localize 'OFMMC.Picker.SearchPlaceholder'}}">
+        <button type="button" class="ofmmc-small" data-action="search" title="{{localize 'OFMMC.Picker.Search'}}"><i class="fas fa-magnifying-glass"></i></button>
+      </div>
+      {{#if tabula}}
+      <button type="button" class="ofmmc-small ofmmc-wide" data-action="partyPlace" {{#unless tabulaHasPlace}}title="{{localize 'OFMMC.Tabula.noPlace'}}"{{/unless}}>
+        <i class="fas fa-people-group"></i> {{localize "OFMMC.Tabula.button"}}</button>
+      {{/if}}
+      <ul class="ofmmc-results"></ul>
+    </section>
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">3</span>{{localize "OFMMC.Picker.Frame"}}</h3>
+      <div class="ofmmc-presets">
+        {{#each presets}}<button type="button" data-action="preset" data-preset="{{id}}" class="{{#if (eq id ../spec.preset)}}active{{/if}}">{{label}}</button>{{/each}}
+      </div>
+      <div class="ofmmc-grid-inputs">
+        <label>{{localize "OFMMC.Picker.Cols"}}<input type="number" name="cols" min="1" max="400" step="1" value="{{spec.cols}}"></label>
+        <label>{{localize "OFMMC.Picker.Rows"}}<input type="number" name="rows" min="1" max="400" step="1" value="{{spec.rows}}"></label>
+        <label>{{localize "OFMMC.Picker.Square"}}<span class="ofmmc-inline"><input type="number" name="distance" min="0.1" step="any" value="{{spec.distance}}">
+          <select name="units">{{#each units}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></span></label>
+        <label>{{localize "OFMMC.Picker.GridPx"}}<input type="number" name="gridPx" min="20" max="400" step="10" value="{{gridPx}}"></label>
+      </div>
+      <div class="ofmmc-summary" aria-live="polite"></div>
+      <p class="ofmmc-hint">{{localize "OFMMC.Picker.FrameHint"}}</p>
+      <button type="button" class="ofmmc-small ofmmc-wide" data-action="frameView"><i class="fas fa-crosshairs"></i> {{localize "OFMMC.Picker.FrameView"}}</button>
+    </section>
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">4</span>{{localize "OFMMC.Picker.Layers"}}</h3>
+      <div class="ofmmc-layers">
+        <label><input type="checkbox" name="layer-walls" {{#if layers.walls}}checked{{/if}}> <i class="fas fa-block-brick"></i> {{localize "OFMMC.Layer.walls"}}</label>
+        <label><input type="checkbox" name="layer-doors" {{#if layers.doors}}checked{{/if}}> <i class="fas fa-door-open"></i> {{localize "OFMMC.Layer.doors"}}</label>
+        <label><input type="checkbox" name="layer-lights" {{#if layers.lights}}checked{{/if}}> <i class="far fa-lightbulb"></i> {{localize "OFMMC.Layer.lights"}}</label>
+        <label><input type="checkbox" name="layer-tiles" {{#if layers.tiles}}checked{{/if}}> <i class="fas fa-tree"></i> {{localize "OFMMC.Layer.tiles"}}</label>
+      </div>
+    </section>
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">5</span>{{localize "OFMMC.Picker.Look"}}</h3>
+      <div class="ofmmc-modes"></div>
+      <figure class="ofmmc-preview">
+        <img alt="{{localize 'OFMMC.Picker.Preview'}}">
+        <figcaption><small></small> <button type="button" class="ofmmc-small" data-action="preview" title="{{localize 'OFMMC.Picker.RefreshPreview'}}"><i class="fas fa-rotate"></i></button></figcaption>
+      </figure>
+    </section>
+
+    <section class="ofmmc-step ofmmc-date" hidden>
+      <h3><span class="ofmmc-num"><i class="fas fa-clock"></i></span>{{localize "OFMMC.Picker.Date"}}</h3>
+      <label class="ofmmc-inline">{{localize "OFMMC.Picker.Year"}} <input type="number" name="atDate" step="1"></label>
+      <p class="ofmmc-hint">{{localize "OFMMC.Picker.DateHint"}}</p>
+    </section>
+
+    <section class="ofmmc-step">
+      <h3><span class="ofmmc-num">6</span>{{localize "OFMMC.Picker.Name"}}</h3>
+      {{#if regenerate}}
+      <p><strong>{{sceneName}}</strong></p>
+      {{else}}
+      <input type="text" name="sceneName" value="{{name}}" placeholder="{{localize 'OFMMC.Picker.NamePlaceholder'}}" aria-label="{{localize 'OFMMC.Picker.Name'}}">
+      {{/if}}
+    </section>
+  </aside>
+
+  <div class="ofmmc-main">
+    <div class="ofmmc-mapwrap">
+      <div class="ofmmc-map"></div>
+      <div class="ofmmc-map-hint"><i class="fas fa-circle-info"></i> {{localize "OFMMC.Picker.MapHint"}}</div>
+      <div class="ofmmc-progress" hidden>
+        <div class="ofmmc-progress-card">
+          <ol class="ofmmc-steps">
+            {{#each steps}}<li data-step="{{id}}"><span class="ofmmc-step-icon"></span>{{label}}</li>{{/each}}
+          </ol>
+          <div class="ofmmc-done" hidden>
+            <h3 class="ofmmc-done-title"></h3>
+            <p class="ofmmc-done-counts"></p>
+            <ul class="ofmmc-done-notes"></ul>
+            <div class="ofmmc-buttons">
+              <button type="button" data-action="viewScene" class="ofmmc-primary"><i class="fas fa-eye"></i> {{localize "OFMMC.Done.view"}}</button>
+              <button type="button" data-action="configureScene"><i class="fas fa-gears"></i> {{localize "OFMMC.Done.configure"}}</button>
+              <button type="button" data-action="again"><i class="fas fa-plus"></i> {{#if regenerate}}{{localize "OFMMC.Done.close"}}{{else}}{{localize "OFMMC.Done.again"}}{{/if}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ofmmc-error" role="alert" hidden></div>
+    <footer class="ofmmc-footer">
+      <span class="ofmmc-status" role="status"></span>
+      <button type="button" data-action="cancel"><i class="fas fa-xmark"></i> {{localize "OFMMC.Picker.Cancel"}}</button>
+      <button type="button" data-action="generate" class="ofmmc-primary"><i class="fas fa-wand-magic-sparkles"></i> {{generateLabel}}</button>
+    </footer>
+  </div>
+</div>
