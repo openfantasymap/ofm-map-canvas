@@ -1,0 +1,580 @@
+{
+ "old scene": [
+  [
+   "FilePicker.createDirectory",
+   "data",
+   "ofm-map-canvas"
+  ],
+  [
+   "FilePicker.createDirectory",
+   "data",
+   "ofm-map-canvas/scenes"
+  ],
+  [
+   "FilePicker.upload",
+   "data",
+   "ofm-map-canvas/scenes",
+   "two-rooms-mjh0yayo.jpg",
+   "image/jpeg",
+   4
+  ],
+  [
+   "Folder.create",
+   {
+    "name": "FantasyMaps",
+    "type": "Scene",
+    "color": "#2a5d84"
+   }
+  ],
+  [
+   "Scene.create",
+   {
+    "width": 800,
+    "height": 500,
+    "padding": 0.1,
+    "backgroundColor": "#000000",
+    "grid": {
+     "type": 1,
+     "size": 100,
+     "distance": 5,
+     "units": "ft",
+     "color": "#000000",
+     "alpha": 0.2
+    },
+    "tokenVision": true,
+    "flags": {
+     "ofm-map-canvas": {
+      "version": 2,
+      "kind": "game",
+      "game": "opendelve",
+      "title": "Two rooms",
+      "code": "ofm1.TESTCODE",
+      "url": null,
+      "gridPx": 100,
+      "gridType": "square",
+      "mode": "auto",
+      "layers": {
+       "walls": true,
+       "doors": true,
+       "lights": true
+      },
+      "scale": null,
+      "background": "ofm-map-canvas/scenes/two-rooms-mjh0yayo.jpg",
+      "gamePicture": null,
+      "hasGamePicture": false,
+      "width": 800,
+      "height": 500,
+      "metresPerPixel": 0.01524,
+      "counts": {
+       "walls": 0,
+       "doors": 0,
+       "lights": 0,
+       "tiles": 0
+      },
+      "notes": [],
+      "generator": "https://g.example",
+      "generatedAt": "<date>"
+     }
+    },
+    "name": "Two rooms",
+    "background": {
+     "src": "ofm-map-canvas/scenes/two-rooms-mjh0yayo.jpg"
+    },
+    "folder": "Folder0001"
+   }
+  ],
+  [
+   "create.Wall",
+   [
+    {
+     "c": [
+      80,
+      50,
+      880,
+      50
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      880,
+      50,
+      880,
+      550
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      880,
+      550,
+      80,
+      550
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      80,
+      550,
+      80,
+      50
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      180,
+      150,
+      480,
+      150
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "wall"
+      }
+     }
+    },
+    {
+     "c": [
+      480,
+      150,
+      480,
+      250
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "wall"
+      }
+     }
+    },
+    {
+     "c": [
+      480,
+      250,
+      480,
+      350
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 1,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "door"
+      }
+     }
+    },
+    {
+     "c": [
+      180,
+      450,
+      280,
+      450
+     ],
+     "move": 20,
+     "sight": 0,
+     "light": 0,
+     "sound": 10,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "window"
+      }
+     }
+    }
+   ]
+  ],
+  [
+   "create.AmbientLight",
+   [
+    {
+     "x": 330,
+     "y": 300,
+     "walls": true,
+     "config": {
+      "bright": 19.7,
+      "dim": 39.4,
+      "alpha": 0.35,
+      "animation": {
+       "type": "torch",
+       "speed": 2,
+       "intensity": 2
+      },
+      "color": "#ff9b40"
+     },
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true
+      }
+     }
+    }
+   ]
+  ],
+  [
+   "Scene.setFlag",
+   "ofm-map-canvas",
+   "counts",
+   {
+    "walls": 7,
+    "doors": 1,
+    "lights": 1,
+    "tiles": 0
+   }
+  ],
+  [
+   "Scene.update",
+   {
+    "thumb": "thumb.webp"
+   }
+  ],
+  [
+   "hook",
+   "ofmMapCanvasSceneReady"
+  ]
+ ],
+ "scene with a 3d block": [
+  [
+   "FilePicker.createDirectory",
+   "data",
+   "ofm-map-canvas"
+  ],
+  [
+   "FilePicker.createDirectory",
+   "data",
+   "ofm-map-canvas/scenes"
+  ],
+  [
+   "FilePicker.upload",
+   "data",
+   "ofm-map-canvas/scenes",
+   "two-rooms-mjh0yayo.jpg",
+   "image/jpeg",
+   4
+  ],
+  [
+   "Folder.create",
+   {
+    "name": "FantasyMaps",
+    "type": "Scene",
+    "color": "#2a5d84"
+   }
+  ],
+  [
+   "Scene.create",
+   {
+    "width": 800,
+    "height": 500,
+    "padding": 0.1,
+    "backgroundColor": "#000000",
+    "grid": {
+     "type": 1,
+     "size": 100,
+     "distance": 5,
+     "units": "ft",
+     "color": "#000000",
+     "alpha": 0.2
+    },
+    "tokenVision": true,
+    "flags": {
+     "ofm-map-canvas": {
+      "version": 2,
+      "kind": "game",
+      "game": "opendelve",
+      "title": "Two rooms",
+      "code": "ofm1.TESTCODE",
+      "url": null,
+      "gridPx": 100,
+      "gridType": "square",
+      "mode": "auto",
+      "layers": {
+       "walls": true,
+       "doors": true,
+       "lights": true
+      },
+      "scale": null,
+      "background": "ofm-map-canvas/scenes/two-rooms-mjh0yayo.jpg",
+      "gamePicture": null,
+      "hasGamePicture": false,
+      "width": 800,
+      "height": 500,
+      "metresPerPixel": 0.01524,
+      "counts": {
+       "walls": 0,
+       "doors": 0,
+       "lights": 0,
+       "tiles": 0
+      },
+      "notes": [],
+      "generator": "https://g.example",
+      "generatedAt": "<date>"
+     }
+    },
+    "name": "Two rooms",
+    "background": {
+     "src": "ofm-map-canvas/scenes/two-rooms-mjh0yayo.jpg"
+    },
+    "folder": "Folder0001"
+   }
+  ],
+  [
+   "create.Wall",
+   [
+    {
+     "c": [
+      80,
+      50,
+      880,
+      50
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      880,
+      50,
+      880,
+      550
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      880,
+      550,
+      80,
+      550
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      80,
+      550,
+      80,
+      50
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "edge"
+      }
+     }
+    },
+    {
+     "c": [
+      180,
+      150,
+      480,
+      150
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "wall"
+      }
+     }
+    },
+    {
+     "c": [
+      480,
+      150,
+      480,
+      250
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "wall"
+      }
+     }
+    },
+    {
+     "c": [
+      480,
+      250,
+      480,
+      350
+     ],
+     "move": 20,
+     "sight": 20,
+     "light": 20,
+     "sound": 20,
+     "door": 1,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "door"
+      }
+     }
+    },
+    {
+     "c": [
+      180,
+      450,
+      280,
+      450
+     ],
+     "move": 20,
+     "sight": 0,
+     "light": 0,
+     "sound": 10,
+     "door": 0,
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true,
+       "kind": "window"
+      }
+     }
+    }
+   ]
+  ],
+  [
+   "create.AmbientLight",
+   [
+    {
+     "x": 330,
+     "y": 300,
+     "walls": true,
+     "config": {
+      "bright": 19.7,
+      "dim": 39.4,
+      "alpha": 0.35,
+      "animation": {
+       "type": "torch",
+       "speed": 2,
+       "intensity": 2
+      },
+      "color": "#ff9b40"
+     },
+     "flags": {
+      "ofm-map-canvas": {
+       "generated": true
+      }
+     }
+    }
+   ]
+  ],
+  [
+   "Scene.setFlag",
+   "ofm-map-canvas",
+   "counts",
+   {
+    "walls": 7,
+    "doors": 1,
+    "lights": 1,
+    "tiles": 0
+   }
+  ],
+  [
+   "Scene.update",
+   {
+    "thumb": "thumb.webp"
+   }
+  ],
+  [
+   "hook",
+   "ofmMapCanvasSceneReady"
+  ]
+ ]
+}
