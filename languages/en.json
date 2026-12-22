@@ -83,7 +83,8 @@
       "vectors": "Fetching walls, doors and lights…",
       "background": "Drawing the background…",
       "upload": "Uploading the background…",
-      "scene": "Building the scene…"
+      "scene": "Building the scene…",
+      "models": "Copying the 3D models…"
     },
     "Done": {
       "title": "\"{name}\" is ready",
@@ -211,6 +212,10 @@
       "TABULA_LOCATION": {
         "Name": "Use Tabula's party place",
         "Hint": "With Tabula for Foundry active, the picker offers \"Open the party's place\"."
+      },
+      "USE_3D_CANVAS": {
+        "Name": "Use 3D Canvas when available",
+        "Hint": "Scenes from our games that carry 3D data (models, wall and floor heights, a camera) are made for theripper93's 3D Canvas when it is installed and on: model tiles, wall heights, light elevations, and the models copied into ofm-scenes/ in your data folder (only CC0 and CC BY models, credited in a journal entry). Off, or without 3D Canvas, scenes are made as before."
       }
     },
     "Game": {
@@ -266,6 +271,11 @@
         "bad_scene": "The scene file is damaged: {detail}",
         "unknown_source": "{detail}"
       }
+    },
+    "Canvas3D": {
+      "modelFailed": "3D model {src} could not be copied ({detail}); it is left out.",
+      "refused": "{n} 3D models were left out: not under CC0 or CC BY, unmarked, or not on the game's site.",
+      "creditsTitle": "{name}: 3D model credits"
     }
   }
 }

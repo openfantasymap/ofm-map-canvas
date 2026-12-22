@@ -18,8 +18,9 @@ const scene = {
 const b64url = (buf) => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const code = "ofm1." + b64url(deflateRawSync(Buffer.from(JSON.stringify(scene))));
 
-test("games: the five, by name, and from a link", () => {
-  assert.deepEqual(GAMES.map((g) => g.id), ["opendelve", "opendorf", "argentiera", "cartiglio", "openbastion"]);
+test("games: the six, by name, and from a link", () => {
+  assert.deepEqual(GAMES.map((g) => g.id), ["opendelve", "opendorf", "argentiera", "cartiglio", "openbastion", "openinn"]);
+  assert.equal(gameFromUrl("https://ingmmo.com/openinn/play/?game=village-inn"), "openinn");
   assert.equal(gameFromUrl("https://ingmmo.com/opendelve/?seed=x"), "opendelve");
   assert.equal(gameFromUrl("https://raw.githubusercontent.com/me/cartiglio-maps/main/x.foundry.json"), "cartiglio");
   assert.equal(gameFromUrl("https://example.org/scene.json"), null);

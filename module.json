@@ -1,8 +1,8 @@
 {
   "id": "ofm-map-canvas",
   "title": "FantasyMaps Map Canvas",
-  "description": "Make scenes from FantasyMaps worlds, OpenStreetMap and OpenHistoricalMap, and from our games (OpenDelve, OpenDorf, Argentiera, Cartiglio, OpenBastion): pick a world, find a place, frame the scene with real scale, or paste a game's scene code, and get the background, walls, doors and lights. Lives in Foundry's Create Scene flow.",
-  "version": "2.1.0",
+  "description": "Make scenes from FantasyMaps worlds, OpenStreetMap and OpenHistoricalMap, and from our games (OpenDelve, OpenDorf, Argentiera, Cartiglio, OpenBastion, OpenInn): pick a world, find a place, frame the scene with real scale, or paste a game's scene code, and get the background, walls, doors and lights, in 3D with 3D Canvas. Lives in Foundry's Create Scene flow.",
+  "version": "2.2.0",
   "authors": [
     {
       "name": "FantasyMaps [OpenHistoryMap team]",
@@ -47,6 +47,11 @@
         "id": "tabula-foundry",
         "type": "module",
         "reason": "Opens the picker at the party's place."
+      },
+      {
+        "id": "levels-3d-preview",
+        "type": "module",
+        "reason": "Scenes from our games with 3D data come with their models, wall heights and a camera in 3D Canvas."
       }
     ]
   },

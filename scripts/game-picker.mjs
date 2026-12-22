@@ -2,7 +2,7 @@
 // Argentiera, Cartiglio or OpenBastion; preview it; choose the scale, the grid and the layers; make
 // (or remake) the scene. ApplicationV2 (Foundry v12 and v13).
 
-import { GAME_STEPS, buildGameScene } from "./game-builder.mjs";
+import { GAME_STEPS, GAME_STEPS_3D, buildGameScene, use3dCanvas } from "./game-builder.mjs";
 import { GeneratorError } from "./generator.mjs";
 import {
   GAMES, GameInputError, describeScene, gamePictureOf, gameFromUrl, gameName, gridScale, parseInput, readCode, readGameRecord, regenerateInput, requestBody
@@ -73,7 +73,7 @@ export class GamePicker extends HandlebarsApplicationMixin(ApplicationV2) {
       units: ["ft", "m", "yd", "km", "mi"].map((u) => ({ id: u, label: u, selected: u === units })),
       layers: this.pick.layers,
       modes: ["game", "draw", "flat"].map((m) => ({ id: m, label: L(`Game.Mode.${m}`), hint: L(`Game.Mode.${m}Hint`), selected: m === (this.pick.mode ?? "draw") })),
-      steps: GAME_STEPS.map((s) => ({ id: s, label: L(`Step.${s}`) })),
+      steps: (use3dCanvas() ? GAME_STEPS_3D : GAME_STEPS).map((s) => ({ id: s, label: L(`Step.${s}`) })),
       generateLabel: this.regenerate ? L("Picker.Regenerate") : L("Picker.Create")
     };
   }

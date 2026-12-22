@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.2.0
+- **Scenes from our games in 3D Canvas.** With theripper93's 3D Canvas (`levels-3d-preview`)
+  installed and on, a game scene whose export carries a `3d` block gets the game's 3D models as
+  model tiles (sized from each model's own bounds, turned and raised as in the game), wall heights
+  (Wall Height's flags) by kind and level, light heights, the level's floor as elevation, and
+  scene flags that open it in 3D on the game's picture with a suggested camera. A new setting,
+  *Use 3D Canvas when available* (on by default), turns it off. Untested against the real module:
+  see docs/3d-canvas.md for what is documented and what is guessed.
+- The models are fetched from the game's site and uploaded into the data folder at import, packed
+  into one GLB each (`ofm-scenes/<game>/<path>.glb`); files already there are reused. Only CC0
+  and CC BY models are imported, each credited in a journal entry linked to the scene; any other
+  model (unmarked, share-alike, non-commercial, bought) is refused, and the notes say how many.
+- Without 3D Canvas, or with the setting off, the import is exactly 2.1's (a test in a fake
+  Foundry compares every call with 2.1.0's).
+- OpenInn's inns (and Nagori, Rifugio) as a sixth source. The format gains an optional `3d` block,
+  and `level`/`bottom`/`top` on walls and `level`/`z` on lights (docs/ofm-scene.md); older scenes
+  are read as before. Links and Regenerate keep the 3D data with scene generator 2.2.
+
 ## v2.1.0
 - **From one of our games**: a second source beside the map, in the Scenes directory and the
   Create Scene dialog. Paste a scene code or a link, or drop a scene file, from OpenDelve,

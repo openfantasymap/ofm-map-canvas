@@ -55,6 +55,7 @@ module made; tokens and your own walls stay. Licence keys are never stored in sc
 | MapTiler key | this browser | Optional, for MapTiler's street map in the picker; otherwise OpenFreeMap. No key is built in. |
 | Units, Starting frame, Pixels per square, Scene padding, Folder for new scenes, Tree tile image | world | Defaults for new scenes |
 | Use Tabula's party place | world | The "Open the party's place" button |
+| Use 3D Canvas when available | world | On by default: scenes from our games with 3D data are made for 3D Canvas when it is on (see below) |
 
 English and Italian.
 
@@ -77,6 +78,24 @@ file, e.g. on GitHub) or drop the file, then:
 | Argentiera | the mine's section seen from the side: rock edges, lanterns at machines, torches at the openings, lamps at the faces | square, 2 m |
 | Cartiglio | a frame of the map: buildings, city walls and gates, doors where streets meet buildings, the water's edge | square, 5 ft to 10 km to fit |
 | OpenBastion | a storey of the one-building bastion: walls, doors, gates, windows, hearths and lamps | square, 5 ft |
+| OpenInn (and Nagori, Rifugio) | a level of the inn: its rooms' walls, inner walls and doors, the units as 3D models | square, 5 ft |
+
+### In 3D, with 3D Canvas
+
+With theripper93's [3D Canvas](https://wiki.theripper93.com/levels-3d-preview) installed and on
+(and the setting *Use 3D Canvas when available*, on by default), a scene whose export carries 3D
+data (OpenDelve, OpenDorf, OpenBastion, OpenInn) also gets:
+
+* the game's **3D models** on tiles (copied from the game's site into
+  `Data/ofm-scenes/<game>/…` as one GLB each, reused when already there);
+* **wall heights** (the Wall Height module's flags), **light heights** and the level's floor;
+* the scene set to open in 3D, the background as the ground, and a **starting camera**;
+* a journal entry with the models' **credits**. Only CC0 and CC BY models are imported; anything
+  else is left out.
+
+Without 3D Canvas, or with the setting off, the scene is made exactly as before. What 3D Canvas
+reads and what we write: [docs/3d-canvas.md](docs/3d-canvas.md); the format:
+[docs/ofm-scene.md](docs/ofm-scene.md). Not yet tried against the real module.
 
 ## API
 
@@ -106,8 +125,9 @@ its background).
 
 ## Development
 
-`node --test test/pure.test.mjs` (Node 18+) tests the catalogue, the scale maths, the scene data
-and the generator client. MapLibre GL JS 4.7.1 is vendored under `modules/vendor/`.
+`npm test` (Node 18+) tests the catalogue, the scale maths, the scene data, the generator
+client, the 3D Canvas data (`test/canvas3d.test.mjs`) and the game import in a fake Foundry
+(`test/build.test.mjs`, against 2.1.0's calls in `test/fixtures/`). MapLibre GL JS 4.7.1 is vendored under `modules/vendor/`.
 
 Loosely based on [mspellecacy/map-canvas](https://github.com/mspellecacy/map-canvas).
 Support FantasyMaps on [Patreon](https://www.patreon.com/openfantasymap).

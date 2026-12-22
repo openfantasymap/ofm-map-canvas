@@ -83,7 +83,8 @@
       "vectors": "Recupero muri, porte e luci…",
       "background": "Disegno lo sfondo…",
       "upload": "Carico lo sfondo…",
-      "scene": "Costruisco la scena…"
+      "scene": "Costruisco la scena…",
+      "models": "Copia dei modelli 3D…"
     },
     "Done": {
       "title": "\"{name}\" è pronta",
@@ -211,6 +212,10 @@
       "TABULA_LOCATION": {
         "Name": "Usa il luogo del gruppo di Tabula",
         "Hint": "Con Tabula for Foundry attivo, il selettore offre \"Apri il luogo del gruppo\"."
+      },
+      "USE_3D_CANVAS": {
+        "Name": "Usa 3D Canvas se disponibile",
+        "Hint": "Le scene dei nostri giochi che portano dati 3D (modelli, altezze di muri e piani, una camera) vengono fatte per 3D Canvas di theripper93 quando è installato e attivo: tile con i modelli, altezze dei muri, quote delle luci, e i modelli copiati in ofm-scenes/ nella cartella dati (solo modelli CC0 e CC BY, accreditati in un diario). Spento, o senza 3D Canvas, le scene si fanno come prima."
       }
     },
     "Game": {
@@ -266,6 +271,11 @@
         "bad_scene": "Il file della scena è danneggiato: {detail}",
         "unknown_source": "{detail}"
       }
+    },
+    "Canvas3D": {
+      "modelFailed": "Il modello 3D {src} non si è potuto copiare ({detail}); è lasciato fuori.",
+      "refused": "{n} modelli 3D lasciati fuori: non sotto CC0 o CC BY, senza licenza, o non sul sito del gioco.",
+      "creditsTitle": "{name}: crediti dei modelli 3D"
     }
   }
 }

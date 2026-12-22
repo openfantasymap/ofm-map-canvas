@@ -12,7 +12,8 @@ export const GAMES = [
   { id: "opendorf", name: "OpenDorf", url: "https://ingmmo.com/opendorf/" },
   { id: "argentiera", name: "Argentiera", url: "https://ingmmo.com/argentiera/" },
   { id: "cartiglio", name: "Cartiglio", url: "https://www.openhistorymap.org/cartiglio/" },
-  { id: "openbastion", name: "OpenBastion", url: "https://www.fantasymaps.org/openbastion/" }
+  { id: "openbastion", name: "OpenBastion", url: "https://www.fantasymaps.org/openbastion/" },
+  { id: "openinn", name: "OpenInn", url: "https://ingmmo.com/openinn/" }
 ];
 export const gameName = (id) => GAMES.find((g) => g.id === id)?.name ?? id;
 export const MODES = ["game", "draw", "flat"];
@@ -37,6 +38,33 @@ export function fromBase64url(s) {
     if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 255); }
   }
   return new Uint8Array(out);
+}
+
+export function toBase64url(bytes) {
+  let s = "";
+  let i = 0;
+  for (; i + 2 < bytes.length; i += 3) {
+    const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    s += B64[n >> 18] + B64[(n >> 12) & 63] + B64[(n >> 6) & 63] + B64[n & 63];
+  }
+  if (i < bytes.length) {
+    const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8);
+    s += B64[n >> 18] + B64[(n >> 12) & 63] + (i + 1 < bytes.length ? B64[(n >> 6) & 63] : "");
+  }
+  return s;
+}
+
+/** A description's share code (without its picture), as the games make it. */
+export async function encodeCode(desc) {
+  const { background, ...rest } = desc ?? {};
+  const bytes = new TextEncoder().encode(JSON.stringify(rest));
+  if (typeof CompressionStream === "function") {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return "ofm1." + toBase64url(new Uint8Array(await new Response(stream).arrayBuffer()));
+    } catch (_) { /* no deflate-raw here */ }
+  }
+  return "ofm1j." + toBase64url(bytes);
 }
 
 const CODE_RE = /(ofm1j?)\.([A-Za-z0-9\-_\s]{8,}=*)/;

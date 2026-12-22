@@ -33,6 +33,8 @@ export function registerSettings() {
   reg("SCENE_FOLDER", { scope: "world", type: String, default: "FantasyMaps" });
   reg("TREE_IMAGE", { scope: "world", type: String, default: "", filePicker: "image" });
   reg("TABULA_LOCATION", { scope: "world", type: Boolean, default: true });
+  // Scenes from our games in theripper93's 3D Canvas, when it is installed and on.
+  reg("USE_3D_CANVAS", { scope: "world", type: Boolean, default: true });
 
   // Where the picker was last: reopens there.
   game.settings.register(MODULE_ID, "LAST_VIEW", { scope: "client", config: false, type: Object, default: {} });
