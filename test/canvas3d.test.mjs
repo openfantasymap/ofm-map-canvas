@@ -143,6 +143,9 @@ test("3d: model tiles, on their level, at the model's own proportions", () => {
   const sized = modelTileDocs([{ ...THREE.models[0], size: [1, 1, 1] }], new Map([["m/a.glb", { path: "p", bounds: null }]]), { gridPx: 100, distance: 5, three: THREE, levelsModule: false });
   assert.equal(sized[0].width, 100);
   assert.equal(sized[0].flags.levels, undefined);
+  // a flat model (a floor plate) still gets its tile, a pixel deep
+  const flat = modelTileDocs(THREE.models, new Map([["m/a.glb", { path: "p", bounds: { size: [2, 0, 2] } }]]), { gridPx: 100, distance: 5, three: THREE });
+  assert.equal(flat[0].flags["levels-3d-preview"].depth, 1);
 });
 
 test("3d: wall heights by kind and level, matched to the description's walls in order", () => {

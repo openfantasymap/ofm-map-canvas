@@ -213,7 +213,8 @@ export function modelTileDocs(models, paths, { gridPx, distance, offset = { x: 0
     const file = paths.get(m.src);
     if (!file?.path) continue;
     const size = m.size ?? (file.bounds ? file.bounds.size.map((v, i) => v * m.scale[i]) : null);
-    if (!size || !size.every((v) => v > 0 && Number.isFinite(v))) continue;
+    // flat models (a rug, a floor plate) have no height: they still get a pixel of it
+    if (!size || !size.every((v) => Number.isFinite(v) && v >= 0) || !size.some((v) => v > 0)) continue;
     const w = Math.max(1, round1(u.px(size[0])));
     const h = Math.max(1, round1(u.px(size[2])));
     const cx = u.px(m.x) + offset.x, cy = u.px(m.y) + offset.y;
