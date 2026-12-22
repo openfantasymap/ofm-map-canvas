@@ -342,10 +342,22 @@ export function modelTarget(game, path) {
   return `${MODEL_ROOT}/${g}/${path}`;
 }
 
+/**
+ * Bytes as a Uint8Array over exactly their own range, whatever came in: a Uint8Array or Node
+ * Buffer (which may sit at an offset in a shared, pooled ArrayBuffer), another typed array or
+ * DataView, or an ArrayBuffer. Never copies, never reads past the bytes it was given.
+ */
+export function bytesView(x) {
+  if (x instanceof Uint8Array) return x;
+  if (ArrayBuffer.isView(x)) return new Uint8Array(x.buffer, x.byteOffset, x.byteLength);
+  if (x instanceof ArrayBuffer || (typeof SharedArrayBuffer !== "undefined" && x instanceof SharedArrayBuffer)) return new Uint8Array(x);
+  throw new TypeError("not bytes");
+}
+
 /** A glTF's JSON: from a .gltf's text or a .glb's first chunk; null when it is neither. */
 export function gltfJson(bytes) {
   try {
-    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const b = bytesView(bytes);
     if (b.length >= 20 && b[0] === 0x67 && b[1] === 0x6c && b[2] === 0x54 && b[3] === 0x46) {
       const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
       const len = dv.getUint32(12, true);
@@ -374,7 +386,8 @@ export function gltfDependencies(json) {
 
 /** A GLB's JSON and binary chunk, or a .gltf's JSON (bin null); null when it is neither. */
 export function readGltf(bytes) {
-  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let b;
+  try { b = bytesView(bytes); } catch (_) { return null; }
   const json = gltfJson(b);
   if (!json) return null;
   let bin = null;
@@ -417,9 +430,9 @@ export function packGlb({ json, bin }, files = new Map()) {
     try { key = decodeURIComponent(uri); } catch (_) { /* as is */ }
     const f = files.get(key) ?? files.get(uri);
     if (!f) throw new Error(`missing ${uri}`);
-    return f;
+    return bytesView(f);
   };
-  const base = (j.buffers ?? []).map((b) => push(b.uri == null ? (bin ?? new Uint8Array(b.byteLength ?? 0)) : bytesOf(b.uri)));
+  const base = (j.buffers ?? []).map((b) => push(b.uri == null ? (bin ? bytesView(bin) : new Uint8Array(b.byteLength ?? 0)) : bytesOf(b.uri)));
   for (const v of j.bufferViews ?? []) {
     v.byteOffset = (v.byteOffset ?? 0) + (base[v.buffer ?? 0] ?? 0);
     v.buffer = 0;

@@ -93,34 +93,82 @@ test("3d: a glTF's size through its nodes, as three.js's Box3 finds it", () => {
   assert.equal(gltfBounds({ nodes: [] }), null);
 });
 
-test("3d: a .gltf with its .bin and texture packed into one GLB", () => {
-  const dir = "/srv/games/opendelve/models/kaykit/";
-  const fixture = existsSync(dir + "barrel_large.gltf");
-  const json = fixture ? JSON.parse(readFileSync(dir + "barrel_large.gltf", "utf8")) : {
-    asset: { version: "2.0" }, buffers: [{ uri: "x.bin", byteLength: 4 }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 4 }],
-    images: [{ uri: "tex.png" }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
-    accessors: [{ bufferView: 0, min: [0, 0, 0], max: [1, 1, 1] }]
-  };
-  const deps = gltfDependencies(json);
-  const files = new Map(deps.map((d) => [d, fixture ? new Uint8Array(readFileSync(dir + d)) : new Uint8Array([1, 2, 3, 4])]));
-  if (fixture) assert.deepEqual(deps.sort(), ["barrel_large.bin", "dungeon_texture.png"]);
-  const out = packGlb({ json, bin: null }, files);
+// A small .gltf: a 6-byte .bin (not a multiple of 4, so the texture after it is padded) and a
+// 5-byte texture, with distinct bytes so a misplaced or repeated chunk shows.
+const SMALL = {
+  asset: { version: "2.0" }, buffers: [{ uri: "x.bin", byteLength: 6 }],
+  bufferViews: [{ buffer: 0, byteOffset: 2, byteLength: 4 }],
+  images: [{ uri: "Tex%20Maps/tex.png" }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+  accessors: [{ bufferView: 0, min: [0, 0, 0], max: [1, 2, 3] }]
+};
+const BIN = [1, 2, 3, 4, 5, 6];
+const PNG = [137, 80, 78, 71, 9];
+
+function checkSmall(out) {
   const back = readGltf(out);
   assert.equal(back.json.buffers.length, 1);
   assert.equal(back.json.buffers[0].uri, undefined);
-  assert.ok(back.json.images.every((i) => i.uri === undefined && Number.isInteger(i.bufferView) && i.mimeType === "image/png"));
   assert.deepEqual(gltfDependencies(back.json), []);
-  assert.deepEqual(gltfBounds(back.json), gltfBounds(json));
-  const total = [...files.values()].reduce((a, b) => a + b.length, 0);
-  assert.ok(back.bin.length >= total && back.bin.length < total + 16);
-  // the buffer's bytes are where its views say
-  const bin0 = files.get(json.buffers[0].uri);
-  const v = json.bufferViews[0], nv = back.json.bufferViews[0];
-  assert.deepEqual([...back.bin.subarray(nv.byteOffset, nv.byteOffset + 8)], [...bin0.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + 8)]);
-  // a GLB packed again is the same model
-  assert.deepEqual(readGltf(packGlb(back)).json, back.json);
+  // exactly: the .bin, two bytes of padding, the texture, three of padding; nothing twice
+  assert.deepEqual([...back.bin], [...BIN, 0, 0, ...PNG, 0, 0, 0]);
+  assert.equal(back.json.buffers[0].byteLength, 16);
+  assert.deepEqual(back.json.bufferViews[0], { buffer: 0, byteOffset: 2, byteLength: 4 });
+  const img = back.json.images[0];
+  assert.equal(img.mimeType, "image/png");
+  const iv = back.json.bufferViews[img.bufferView];
+  assert.deepEqual([...back.bin.subarray(iv.byteOffset, iv.byteOffset + iv.byteLength)], PNG);
+  assert.deepEqual(gltfBounds(back.json).size, [1, 2, 3]);
+  // the GLB's own length is the header's
+  assert.equal(new DataView(out.buffer, out.byteOffset, out.byteLength).getUint32(8, true), out.byteLength);
+  // packed again, the same bytes
+  assert.deepEqual([...packGlb(back)], [...out]);
+  return back;
+}
+
+test("3d: a .gltf with its .bin and texture packed into one GLB, each byte once, where its views say", () => {
+  checkSmall(packGlb({ json: SMALL, bin: null }, new Map([["x.bin", new Uint8Array(BIN)], ["Tex Maps/tex.png", new Uint8Array(PNG)]])));
   assert.equal(glbPath("models/kaykit/chest.gltf"), "models/kaykit/chest.glb");
   assert.equal(modelTarget("OpenDelve", "models/a.glb"), "ofm-scenes/opendelve/models/a.glb");
+});
+
+test("3d: packing holds for every shape bytes come in (pooled Node Buffers, ArrayBuffers, views at an offset)", () => {
+  // Node's small Buffers share one pooled ArrayBuffer: .buffer is far bigger than the bytes
+  const pooledBin = Buffer.from(BIN), pooledPng = Buffer.from(PNG);
+  assert.ok(pooledBin.buffer.byteLength > pooledBin.length, "pooled");
+  checkSmall(packGlb({ json: SMALL, bin: null }, new Map([["x.bin", pooledBin], ["Tex Maps/tex.png", pooledPng]])));
+  // plain ArrayBuffers, and DataViews in the middle of a larger buffer
+  const big = new Uint8Array(64).fill(0xee);
+  big.set(BIN, 10); big.set(PNG, 30);
+  checkSmall(packGlb({ json: SMALL, bin: null }, new Map([["x.bin", new Uint8Array(BIN).buffer], ["Tex Maps/tex.png", new DataView(big.buffer, 30, PNG.length)]])));
+  checkSmall(packGlb({ json: SMALL, bin: null }, new Map([["x.bin", big.subarray(10, 16)], ["Tex Maps/tex.png", Buffer.from(big.buffer, 30, PNG.length)]])));
+  // a GLB read from a Node Buffer at an offset (as fs or a pool gives it) and packed again
+  const glbBytes = packGlb({ json: SMALL, bin: null }, new Map([["x.bin", new Uint8Array(BIN)], ["Tex Maps/tex.png", new Uint8Array(PNG)]]));
+  const host = Buffer.alloc(glbBytes.length + 13, 0xcc);
+  host.set(glbBytes, 7);
+  const inside = host.subarray(7, 7 + glbBytes.length);
+  checkSmall(packGlb(readGltf(inside)));
+  checkSmall(packGlb(readGltf(new DataView(host.buffer, host.byteOffset + 7, glbBytes.length))));
+  assert.equal(readGltf("not bytes"), null);
+});
+
+test("3d: a real KayKit .gltf (OpenDelve's, when it is next door) packs whole", { skip: !existsSync("/srv/games/opendelve/models/kaykit/barrel_large.gltf") }, () => {
+  const dir = "/srv/games/opendelve/models/kaykit/";
+  const json = JSON.parse(readFileSync(dir + "barrel_large.gltf", "utf8"));
+  const deps = gltfDependencies(json).sort();
+  assert.deepEqual(deps, ["barrel_large.bin", "dungeon_texture.png"]);
+  const files = new Map(deps.map((d) => [d, readFileSync(dir + d)]));
+  const back = readGltf(packGlb({ json, bin: null }, files));
+  assert.deepEqual(gltfDependencies(back.json), []);
+  assert.deepEqual(gltfBounds(back.json), gltfBounds(json));
+  const bin = files.get("barrel_large.bin"), png = files.get("dungeon_texture.png");
+  assert.equal(back.bin.length, bin.length + ((4 - (bin.length % 4)) % 4) + png.length + ((4 - (png.length % 4)) % 4));
+  for (const [i, v] of json.bufferViews.entries()) {
+    const nv = back.json.bufferViews[i];
+    const o = v.byteOffset ?? 0;
+    assert.ok(Buffer.from(back.bin.subarray(nv.byteOffset, nv.byteOffset + v.byteLength)).equals(bin.subarray(o, o + v.byteLength)), `view ${i}`);
+  }
+  const iv = back.json.bufferViews[back.json.images[0].bufferView];
+  assert.ok(Buffer.from(back.bin.subarray(iv.byteOffset, iv.byteOffset + iv.byteLength)).equals(png));
 });
 
 const THREE = readThree({
